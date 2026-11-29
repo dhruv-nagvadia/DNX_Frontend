@@ -775,7 +775,12 @@ export default function BusinessFormPage() {
                     </button>
                   )}
                   {isLastStep ? (
-                    <button type="submit" className={`${styles.btn} ${styles.btnPrimary} ${styles.btnWide}`} disabled={submitting}>
+                    <button
+                      key="submit"
+                      type="submit"
+                      className={`${styles.btn} ${styles.btnPrimary} ${styles.btnWide}`}
+                      disabled={submitting}
+                    >
                       {submitting ? (
                         <>
                           <span className={styles.spinner} aria-hidden="true" />
@@ -788,7 +793,10 @@ export default function BusinessFormPage() {
                       )}
                     </button>
                   ) : (
+                    // Own key: without it React reuses the submit button's DOM node and flips its
+                    // type to "submit" mid-click, which submits the form as soon as the last step opens.
                     <button
+                      key="continue"
                       type="button"
                       className={`${styles.btn} ${styles.btnPrimary} ${styles.btnWide}`}
                       onClick={next}

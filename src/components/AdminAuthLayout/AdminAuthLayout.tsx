@@ -23,8 +23,8 @@ const FEATURES = [
 /** Decorative cards under the feature rows — illustrate the console's areas, no real data. */
 function PreviewCards() {
   return (
-    <div className={split.cards} aria-hidden="true">
-      <div className={`${split.statCard} ${split.cardLeft}`}>
+    <div className={`${split.cards} ${styles.cards}`} aria-hidden="true">
+      <div className={`${split.statCard} ${split.cardLeft} ${styles.cardLeft}`}>
         <div className={split.cardHead}>
           <Store size={16} className={split.cardHeadIcon} />
           <span>Providers &amp; users</span>
@@ -57,7 +57,7 @@ function PreviewCards() {
         </div>
       </div>
 
-      <div className={`${split.statCard} ${split.cardMid}`}>
+      <div className={`${split.statCard} ${split.cardMid} ${styles.cardMid}`}>
         <div className={split.ratingRow}>
           <span className={styles.shieldDot}>
             <ShieldCheck size={18} strokeWidth={2.25} />
@@ -73,7 +73,7 @@ function PreviewCards() {
         </div>
       </div>
 
-      <div className={`${split.statCard} ${split.cardRight}`}>
+      <div className={`${split.statCard} ${split.cardRight} ${styles.cardRight}`}>
         <div className={split.moneyRow}>
           <span className={split.rupeeDot}>
             <Percent size={14} strokeWidth={2.5} />

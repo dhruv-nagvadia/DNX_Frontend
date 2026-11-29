@@ -6,6 +6,17 @@
   gap: 12px;
 }
 
+/* Compact search: shorter than the shared control height and not stretched
+   across the whole card. */
+.filterBar .searchBox {
+  align-self: flex-start;
+  flex: 0 0 auto;
+  width: 320px;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 10px;
+}
+
 /* The dropdown filters, aligned to a consistent width instead of each one
    hugging whatever its currently-selected option happens to measure. */
 .filters {

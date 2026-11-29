@@ -46,3 +46,32 @@
   font-size: 11px;
   font-weight: 600;
 }
+
+/* The shared cards are 150–160px wide, sized for short provider numbers. The
+   admin copy is longer ("Providers & users", "Commission", "Payments &
+   payouts"), so the three cards are wider here and keep each line on one row.
+   Two-class selectors beat the shared single-class rules. */
+.cards.cards {
+  width: 520px;
+  height: 176px;
+}
+
+.cards .cardLeft {
+  width: 196px;
+}
+
+.cards .cardMid {
+  left: 184px;
+  width: 150px;
+}
+
+.cards .cardRight {
+  left: 322px;
+  width: 196px;
+}
+
+.cards .cardHead,
+.cards .moneyRow,
+.cards .cardMuted {
+  white-space: nowrap;
+}

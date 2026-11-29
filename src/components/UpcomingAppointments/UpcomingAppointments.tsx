@@ -58,11 +58,10 @@ export function UpcomingAppointments({ providerId, onViewAll }: UpcomingAppointm
     <ModernCard
       icon={<CalendarDays size={18} aria-hidden="true" />}
       title="Upcoming Appointments"
-      suffix={`(Next ${LIMIT})`}
       flush
       action={
         <ModernCardLink onClick={onViewAll} iconRight={<ArrowRight size={15} aria-hidden="true" />}>
-          View All Bookings
+          View All
         </ModernCardLink>
       }
     >

@@ -6,6 +6,40 @@
   min-width: 0;
 }
 
+/* ── Default-hours notice ──────────────────────────────────────────── */
+.defaultHoursBanner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--m-tint-peach-border);
+  border-radius: var(--m-radius-box);
+  background: var(--m-tint-peach);
+  color: var(--m-ink);
+  font-size: var(--font-size-sm);
+}
+.defaultHoursBanner svg {
+  flex-shrink: 0;
+  color: var(--m-tint-peach-icon);
+}
+.defaultHoursText {
+  flex: 1;
+  min-width: 0;
+}
+.defaultHoursAction {
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--m-tint-peach-icon);
+  cursor: pointer;
+}
+.defaultHoursAction:hover {
+  text-decoration: underline;
+}
+
 /* ── Month tiles ───────────────────────────────────────────────────── */
 .tiles {
   display: grid;

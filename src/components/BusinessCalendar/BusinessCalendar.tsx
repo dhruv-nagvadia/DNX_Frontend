@@ -87,6 +87,7 @@ export function BusinessCalendar({
   businessHours,
   businessType,
   onViewAll,
+  onSetHours,
 }: BusinessCalendarProps) {
   const cal = useBusinessCalendar(providerId, businessHours, businessType);
   const word = cal.itemLabel; // 'booking' | 'order'
@@ -95,6 +96,21 @@ export function BusinessCalendar({
 
   return (
     <div className={styles.root}>
+      {/* ── Default-hours notice (new business with no saved hours) ───── */}
+      {cal.usingDefaultHours && (
+        <div className={styles.defaultHoursBanner} role="status">
+          <Clock size={18} aria-hidden="true" />
+          <span className={styles.defaultHoursText}>
+            Showing default hours (Mon–Sat, 9 AM – 6 PM). Set your business hours so customers see them too.
+          </span>
+          {onSetHours && (
+            <button type="button" className={styles.defaultHoursAction} onClick={onSetHours}>
+              Set hours
+            </button>
+          )}
+        </div>
+      )}
+
       {/* ── Month tiles ──────────────────────────────────────────────── */}
       <div className={styles.tiles}>
         <div className={`${styles.tile} ${styles.tile_blue}`}>

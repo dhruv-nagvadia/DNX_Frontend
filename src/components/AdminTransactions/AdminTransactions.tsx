@@ -305,7 +305,7 @@ export function AdminTransactions() {
 
       <ModernCard icon={<ListFilter size={20} aria-hidden="true" />} title="Filters">
         <div className={local.filterBar}>
-          <label className={`${styles.search} ${styles.searchWide}`} style={{ width: '100%' }}>
+          <label className={`${styles.search} ${local.searchBox}`}>
             <Search size={16} aria-hidden="true" />
             <input
               key={t.search}

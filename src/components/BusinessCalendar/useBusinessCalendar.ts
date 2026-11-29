@@ -188,7 +188,9 @@ export function useBusinessCalendar(
       if (o) return { ...o, source: 'override' };
       const w = weeklyByDay.get(dow);
       if (w) return { isOpen: w.isOpen, openTime: w.openTime, closeTime: w.closeTime, source: 'weekly' };
-      return { isOpen: false, openTime: '09:00', closeTime: '18:00', source: 'none' };
+      // No saved weekly hours yet (new business) → use the defaults the Hours
+      // form pre-fills (Mon–Sat 9–6, Sun closed) instead of marking every day closed.
+      return { isOpen: dow !== 0, openTime: '09:00', closeTime: '18:00', source: 'weekly' };
     };
     return (date: Date, inMonth: boolean): CalendarDay => {
       const key = ymd(date);
@@ -274,6 +276,9 @@ export function useBusinessCalendar(
 
   const hasOverride = overrideByKey.has(selectedKey);
 
+  // The business has never saved weekly hours, so the calendar is showing defaults.
+  const usingDefaultHours = weeklyHours.length === 0;
+
   // Per-date override editor form, synced to the selected day's effective hours.
   const [form, setForm] = useState({ isOpen: true, openTime: '09:00', closeTime: '18:00' });
   useEffect(() => {
@@ -326,6 +331,7 @@ export function useBusinessCalendar(
     selectDay,
     selectedDay,
     hasOverride,
+    usingDefaultHours,
     form,
     setForm,
     dirty,

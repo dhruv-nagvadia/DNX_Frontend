@@ -491,6 +491,7 @@ export default function BusinessDetailPage() {
           businessHours={business.businessHours}
           businessType={business.type}
           onViewAll={() => setActiveTab('bookings')}
+          onSetHours={() => setActiveTab('hours')}
         />
       )}
 

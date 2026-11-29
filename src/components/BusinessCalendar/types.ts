@@ -8,4 +8,6 @@ export interface BusinessCalendarProps {
   businessType?: BusinessType;
   /** "View all ›" in the day panel — e.g. open the Bookings/Orders tab. Hidden when omitted. */
   onViewAll?: () => void;
+  /** "Set hours" in the default-hours notice — e.g. open the Hours tab. Button hidden when omitted. */
+  onSetHours?: () => void;
 }

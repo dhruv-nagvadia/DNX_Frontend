@@ -589,7 +589,7 @@ export function ServicesManager({
               <div className={styles.row2}>
                 <div className={styles.field}>
                   <label className={styles.label} htmlFor="travelBaseFee">
-                    Base travel fee
+                    Visiting charge
                   </label>
                   <div className={styles.inputPrefix}>
                     <span className={styles.prefix}>₹</span>
@@ -629,7 +629,7 @@ export function ServicesManager({
                 </div>
               </div>
               <p className={styles.formHint}>
-                The customer pays the base fee plus the per-km fee for the distance from your
+                The customer pays the visiting charge plus the per-km fee for the distance from your
                 business to their address, on top of the service price.
               </p>
             </OptionSection>

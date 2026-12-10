@@ -7,7 +7,6 @@ import {
   Box,
   Calendar,
   CalendarDays,
-  ChevronDown,
   ChevronRight,
   Clock,
   FileText,
@@ -27,7 +26,6 @@ import {
 } from 'lucide-react';
 
 import { AppShell } from '@/components/AppShell';
-import { useAppShell } from '@/components/AppShell/useAppShell';
 import shellStyles from '@/components/AppShell/AppShell.module.css';
 import { BusinessBookings } from '@/components/BusinessBookings';
 import { BusinessCalendar } from '@/components/BusinessCalendar';
@@ -41,6 +39,7 @@ import { TopSellersPanel, useTopSellers } from '@/components/TopSellersPanel';
 import { ModernCard, ModernCardLink } from '@/components/ModernCard';
 import { CouponsManager } from '@/components/CouponsManager';
 import { NotificationBell } from '@/components/NotificationBell';
+import { ProfileMenu } from '@/components/ProfileMenu';
 import { OrdersManager } from '@/components/OrdersManager';
 import { ProductsManager } from '@/components/ProductsManager';
 import { ServicesManager } from '@/components/ServicesManager';
@@ -56,18 +55,6 @@ import styles from './BusinessDetailPage.module.css';
 /** ": the reason." — always ends in exactly one full stop, so the sentence after it reads on cleanly. */
 function reasonSentence(reason?: string | null): string {
   return reason ? `: ${reason.trim().replace(/[.!?]+$/, '')}.` : '.';
-}
-
-/** Returns up to two initials for the account avatar (mirrors AppShell's own). */
-function initialsOf(name: string): string {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('') || 'DN'
-  );
 }
 
 export default function BusinessDetailPage() {
@@ -89,7 +76,6 @@ export default function BusinessDetailPage() {
     goToEdit,
     goToReviews,
   } = useBusinessDetail();
-  const { user } = useAppShell();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [blockedBannerDismissed, setBlockedBannerDismissed] = useState(false);
   const [codBannerDismissed, setCodBannerDismissed] = useState(false);
@@ -137,6 +123,8 @@ export default function BusinessDetailPage() {
   ];
 
   const isStore = business.type === 'STORE';
+  // No open day yet → customers see "closed" on every day and can't book. Nudge the owner.
+  const hoursMissing = !business.businessHours.some((h) => h.isOpen);
 
   // A store manages products & pickup orders (no time slots); a service manages
   // bookable services with hours/calendar.
@@ -224,17 +212,7 @@ export default function BusinessDetailPage() {
 
       <div className={shellStyles.topbarActions}>
         <NotificationBell />
-        <Link
-          className={`${shellStyles.topbarProfile} ${styles.profileChip}`}
-          to="/profile"
-          aria-label="Your profile"
-        >
-          <span className={shellStyles.topbarAvatar} aria-hidden="true">
-            {initialsOf(user?.fullName ?? 'DNX')}
-          </span>
-          {user?.fullName && <span className={styles.topbarName}>{user.fullName}</span>}
-          <ChevronDown size={16} aria-hidden="true" className={styles.topbarChevron} />
-        </Link>
+        <ProfileMenu compact />
       </div>
     </>
   );
@@ -344,6 +322,21 @@ export default function BusinessDetailPage() {
         </div>
       )}
 
+      {/* Hours not set — the business shows as closed every day until the owner adds them. */}
+      {hoursMissing && activeTab !== 'hours' && (
+        <div className={`${styles.banner} ${styles.bannerWarning} ${styles.hoursBanner}`} role="alert">
+          <Clock size={18} className={styles.bannerIcon} aria-hidden="true" />
+          <p className={styles.bannerText}>
+            <strong>Add your business hours.</strong>
+            Until you do, customers see this business as closed every day and can't book{' '}
+            {isStore ? 'pickups' : 'a slot'}.
+          </p>
+          <button type="button" className={styles.bannerCta} onClick={() => setActiveTab('hours')}>
+            Add hours
+          </button>
+        </div>
+      )}
+
       {/* Section tabs — icon + label, blue underline on the active one. */}
       <div className={styles.tabs} role="tablist">
         {sections.map((tab) => (
@@ -357,6 +350,9 @@ export default function BusinessDetailPage() {
           >
             {tab.icon}
             {tab.label}
+            {tab.id === 'hours' && hoursMissing && (
+              <span className={styles.tabDot} role="img" aria-label="Hours not set" />
+            )}
           </button>
         ))}
       </div>

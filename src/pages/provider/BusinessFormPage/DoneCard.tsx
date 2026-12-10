@@ -1,7 +1,9 @@
 import { ChevronRight, Clock, Command, Image as ImageIcon, Package } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
+import { BusinessHours } from '@/components/BusinessHours';
 import { Pill } from '@/components/Pill';
+import { useGetMyBusinessQuery } from '@/redux/api/provider/providerApi';
 import type { Provider } from '@/redux/api/provider/types';
 
 import styles from './BusinessFormPage.module.css';
@@ -12,8 +14,13 @@ interface DoneCardProps {
 }
 
 /** Shown in place of the step card once a new business has been created. */
-export function DoneCard({ business, photoUploadFailed }: DoneCardProps) {
+export function DoneCard({ business: created, photoUploadFailed }: DoneCardProps) {
   const navigate = useNavigate();
+  // Live copy of the business (the one we were handed is the create response) so
+  // saving hours below is noticed straight away.
+  const { data: fresh } = useGetMyBusinessQuery(created.id);
+  const business = fresh ?? created;
+  const hoursSet = business.businessHours.some((h) => h.isOpen);
   const isStore = business.type === 'STORE';
   const goTo = (tab: 'services' | 'products' | 'hours' | 'photos') =>
     navigate(`/businesses/${business.id}`, { state: { tab } });
@@ -50,6 +57,33 @@ export function DoneCard({ business, photoUploadFailed }: DoneCardProps) {
     },
   ];
 
+  // Required step: until at least one day is open the business would show as
+  // "closed" to customers, so it can't be finished — no way past this card.
+  if (!hoursSet) {
+    return (
+      <section className={styles.hoursGate} aria-live="polite">
+        <div className={styles.hoursGateHead}>
+          <span className={styles.stepChip}>Last step</span>
+          <h2 className={styles.hoursGateTitle}>
+            Set {business.businessName}&apos;s opening hours
+          </h2>
+          <p className={styles.hoursGateLead}>
+            Your business is saved, but it stays hidden from customers until at least one day is
+            open. The usual hours are filled in below — adjust them if you like, then save to
+            continue.
+          </p>
+        </div>
+        <BusinessHours
+          compact
+          providerId={business.id}
+          hours={business.businessHours}
+          businessName={business.businessName}
+          coverImage={business.images[0] ?? null}
+        />
+      </section>
+    );
+  }
+
   return (
     <section className={`${styles.card} ${styles.doneCard}`} aria-live="polite">
       <div className={styles.doneBurst} aria-hidden="true">
@@ -57,7 +91,16 @@ export function DoneCard({ business, photoUploadFailed }: DoneCardProps) {
           <span key={i} className={`${styles.confetti} ${styles[`confetti${i}`]}`} />
         ))}
         <span className={styles.doneCheck}>
-          <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            width="44"
+            height="44"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         </span>
@@ -65,9 +108,13 @@ export function DoneCard({ business, photoUploadFailed }: DoneCardProps) {
 
       <h2 className={styles.doneTitle}>{business.businessName} is live!</h2>
       {business.isVerified ? (
-        <Pill tone="green" className={styles.doneStatus}>Verified</Pill>
+        <Pill tone="green" className={styles.doneStatus}>
+          Verified
+        </Pill>
       ) : (
-        <Pill tone="orange" className={styles.doneStatus}>Verification pending</Pill>
+        <Pill tone="orange" className={styles.doneStatus}>
+          Verification pending
+        </Pill>
       )}
 
       {photoUploadFailed && (
@@ -76,7 +123,9 @@ export function DoneCard({ business, photoUploadFailed }: DoneCardProps) {
         </p>
       )}
 
-      <p className={styles.doneLead}>Next steps to start getting {isStore ? 'orders' : 'bookings'}:</p>
+      <p className={styles.doneLead}>
+        Next steps to start getting {isStore ? 'orders' : 'bookings'}:
+      </p>
 
       <ul className={styles.checklist}>
         {nextSteps.map((s) => (
@@ -95,10 +144,18 @@ export function DoneCard({ business, photoUploadFailed }: DoneCardProps) {
       </ul>
 
       <div className={styles.doneActions}>
-        <button type="button" className={`${styles.btn} ${styles.btnPrimary} ${styles.btnBlock}`} onClick={() => navigate(`/businesses/${business.id}`)}>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.btnPrimary} ${styles.btnBlock}`}
+          onClick={() => navigate(`/businesses/${business.id}`)}
+        >
           Go to business
         </button>
-        <button type="button" className={`${styles.btn} ${styles.btnOutline} ${styles.btnBlock}`} onClick={() => navigate('/businesses')}>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.btnOutline} ${styles.btnBlock}`}
+          onClick={() => navigate('/businesses')}
+        >
           Back to My Businesses
         </button>
       </div>

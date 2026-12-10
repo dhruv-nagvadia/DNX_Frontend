@@ -1264,6 +1264,7 @@
     width: 100%;
     max-height: 92vh;
     max-height: 92dvh;
+    max-height: 92dvh;
     margin-top: 0;
     border-radius: var(--m-radius-card) var(--m-radius-card) 0 0;
   }

@@ -1,5 +1,4 @@
 import { ReactNode, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowDown,
@@ -7,7 +6,6 @@ import {
   Banknote,
   CalendarDays,
   CheckCircle2,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -23,6 +21,7 @@ import {
 
 import { AppShell } from '@/components/AppShell';
 import { NotificationBell } from '@/components/NotificationBell';
+import { ProfileMenu } from '@/components/ProfileMenu';
 import { Pill, PillTone } from '@/components/Pill';
 import { Skeleton } from '@/components/Skeleton';
 import { Earnings, EarningsSettlement, EarningsTransaction } from '@/redux/api/provider/types';
@@ -313,17 +312,7 @@ export default function EarningsPage() {
       <div className={styles.bellWrap}>
         <NotificationBell />
       </div>
-      <Link className={styles.profileChip} to="/profile">
-        {e.avatarUrl ? (
-          <img className={styles.profileAvatarImg} src={e.avatarUrl} alt="" aria-hidden="true" />
-        ) : (
-          <span className={styles.profileAvatar} aria-hidden="true">
-            {initialsOf(e.fullName || 'DNX')}
-          </span>
-        )}
-        <span className={styles.profileName}>{e.fullName || 'Your account'}</span>
-        <ChevronDown size={16} aria-hidden="true" />
-      </Link>
+      <ProfileMenu />
     </div>
   );
 

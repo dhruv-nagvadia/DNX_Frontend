@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
@@ -24,23 +23,13 @@ import { Button } from '@/components/Button';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { EmptyState } from '@/components/EmptyState';
 import { NotificationBell } from '@/components/NotificationBell';
+import { ProfileMenu } from '@/components/ProfileMenu';
 import { Pill } from '@/components/Pill';
 import { Skeleton } from '@/components/Skeleton';
 import { Provider } from '@/redux/api/provider/types';
 
 import { TypeFilter, useBusinessesPage } from './useBusinessesPage';
 import styles from './BusinessesPage.module.css';
-
-function initialsOf(name: string): string {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((p) => p[0]?.toUpperCase() ?? '')
-      .join('') || 'DN'
-  );
-}
 
 /** Placeholder cards shown while the list loads. */
 function LoadingGrid() {
@@ -89,6 +78,7 @@ function BusinessCard({
   const itemLabel = isStore ? 'product' : 'service';
   const { pct, pending } = profileProgress(biz);
   const category = biz.subcategory?.name ?? biz.category.name;
+  const hoursMissing = !biz.businessHours.some((h) => h.isOpen);
 
   return (
     <article className={styles.card}>
@@ -107,7 +97,11 @@ function BusinessCard({
           </span>
         )}
         <span className={`${styles.typePill} ${isStore ? styles.typeStore : styles.typeService}`}>
-          {isStore ? <Store size={16} aria-hidden="true" /> : <Command size={16} aria-hidden="true" />}
+          {isStore ? (
+            <Store size={16} aria-hidden="true" />
+          ) : (
+            <Command size={16} aria-hidden="true" />
+          )}
           {isStore ? 'Store' : 'Service'}
         </span>
         <button
@@ -144,7 +138,11 @@ function BusinessCard({
           <strong>{biz.ratingAvg.toFixed(1)}</strong>
           <span className={styles.muted}>({biz.ratingCount} reviews)</span>
           <span className={styles.sep} aria-hidden="true" />
-          {isStore ? <Package size={16} aria-hidden="true" /> : <Command size={16} aria-hidden="true" />}
+          {isStore ? (
+            <Package size={16} aria-hidden="true" />
+          ) : (
+            <Command size={16} aria-hidden="true" />
+          )}
           {itemCount} {itemLabel}
           {itemCount === 1 ? '' : 's'}
         </p>
@@ -155,19 +153,27 @@ function BusinessCard({
             Blocked by platform – contact support
           </p>
         ) : (
-          pending > 0 && (
-            <div className={styles.progress}>
-              <div className={styles.progressHead}>
-                <span>
-                  {pending} {pending === 1 ? 'step' : 'steps'} left to finish your profile
-                </span>
-                <span>{pct}%</span>
+          <>
+            {hoursMissing && (
+              <p className={styles.hoursNote}>
+                <Clock size={16} aria-hidden="true" />
+                Add business hours — shows as closed until then
+              </p>
+            )}
+            {pending > 0 && (
+              <div className={styles.progress}>
+                <div className={styles.progressHead}>
+                  <span>
+                    {pending} {pending === 1 ? 'step' : 'steps'} left to finish your profile
+                  </span>
+                  <span>{pct}%</span>
+                </div>
+                <div className={styles.progressTrack}>
+                  <div className={styles.progressFill} style={{ width: `${pct}%` }} />
+                </div>
               </div>
-              <div className={styles.progressTrack}>
-                <div className={styles.progressFill} style={{ width: `${pct}%` }} />
-              </div>
-            </div>
-          )
+            )}
+          </>
         )}
       </div>
 
@@ -200,8 +206,6 @@ function BusinessCard({
 /** My Businesses — matches "DNX Marketplace Business Dashboard.png". */
 export default function BusinessesPage() {
   const {
-    userName,
-    avatarUrl,
     businesses,
     visible,
     counts,
@@ -261,17 +265,7 @@ export default function BusinessesPage() {
           <div className={styles.bellWrap}>
             <NotificationBell />
           </div>
-          <Link className={styles.profileChip} to="/profile">
-            {avatarUrl ? (
-              <img className={styles.avatar} src={avatarUrl} alt="" aria-hidden="true" />
-            ) : (
-              <span className={`${styles.avatar} ${styles.avatarInitials}`} aria-hidden="true">
-                {initialsOf(userName || 'DNX')}
-              </span>
-            )}
-            <span className={styles.profileName}>{userName || 'Your account'}</span>
-            <ChevronDown size={16} aria-hidden="true" />
-          </Link>
+          <ProfileMenu />
         </div>
       </div>
 
@@ -291,8 +285,18 @@ export default function BusinessesPage() {
       ) : (
         <>
           <div className={styles.tiles}>
-            <SummaryTile tone="blue" icon={<Store size={20} />} label="Total Businesses" value={counts.total} />
-            <SummaryTile tone="mint" icon={<CheckCircle2 size={20} />} label="Verified" value={counts.verified} />
+            <SummaryTile
+              tone="blue"
+              icon={<Store size={20} />}
+              label="Total Businesses"
+              value={counts.total}
+            />
+            <SummaryTile
+              tone="mint"
+              icon={<CheckCircle2 size={20} />}
+              label="Verified"
+              value={counts.verified}
+            />
             <SummaryTile
               tone="peach"
               icon={<Clock size={20} />}
@@ -321,7 +325,12 @@ export default function BusinessesPage() {
               />
             ))}
             <button type="button" className={styles.addCard} onClick={addBusiness}>
-              <Store size={32} strokeWidth={1.6} aria-hidden="true" className={styles.addCardIcon} />
+              <Store
+                size={32}
+                strokeWidth={1.6}
+                aria-hidden="true"
+                className={styles.addCardIcon}
+              />
               <span className={styles.addCardTitle}>
                 <Plus size={18} aria-hidden="true" />
                 Add a new business

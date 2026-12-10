@@ -7,7 +7,6 @@ import {
   // Box, // SERVICES-ONLY: product businesses disabled for launch — uncomment to restore
   Camera,
   CheckCircle2,
-  ChevronDown,
   ChevronRight,
   Clock,
   Command,
@@ -29,11 +28,12 @@ import {
 import { AppShell } from '@/components/AppShell';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { NotificationBell } from '@/components/NotificationBell';
+import { ProfileMenu } from '@/components/ProfileMenu';
 import { Pill } from '@/components/Pill';
 import { Skeleton } from '@/components/Skeleton';
 import { Provider } from '@/redux/api/provider/types';
 
-import { ChangePasswordDialog, DeleteAccountDialog } from './ProfileDialogs';
+import { ChangePasswordDialog, DeleteAccountDialog, EditProfileDialog } from './ProfileDialogs';
 import { AccountField, AppearanceMode, useProfilePage } from './useProfilePage';
 import styles from './ProfilePage.module.css';
 
@@ -138,6 +138,7 @@ export default function ProfilePage() {
 
   const photoInputRef = useRef<HTMLInputElement>(null);
   const accountRef = useRef<HTMLElement>(null);
+  const [editOpen, setEditOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [pwSuccess, setPwSuccess] = useState(false);
@@ -147,11 +148,6 @@ export default function ProfilePage() {
     const t = window.setTimeout(() => setPwSuccess(false), 4000);
     return () => window.clearTimeout(t);
   }, [pwSuccess]);
-
-  const editProfile = () => {
-    p.startEdit('fullName');
-    accountRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
 
 
   const header = (
@@ -164,17 +160,7 @@ export default function ProfilePage() {
         <div className={styles.bellWrap}>
           <NotificationBell />
         </div>
-        <Link className={styles.profileChip} to="/profile">
-          {user?.avatarUrl ? (
-            <img className={styles.chipAvatarImg} src={user.avatarUrl} alt="" aria-hidden="true" />
-          ) : (
-            <span className={styles.chipAvatar} aria-hidden="true">
-              {initialsOf(name)}
-            </span>
-          )}
-          <span className={styles.chipName}>{name}</span>
-          <ChevronDown size={16} aria-hidden="true" />
-        </Link>
+        <ProfileMenu />
       </div>
     </div>
   );
@@ -252,7 +238,7 @@ export default function ProfilePage() {
                 </span>
               )}
             </div>
-            <button type="button" className={styles.editProfileBtn} onClick={editProfile}>
+            <button type="button" className={styles.editProfileBtn} onClick={() => setEditOpen(true)}>
               <Pencil size={18} aria-hidden="true" />
               Edit profile
             </button>
@@ -311,6 +297,7 @@ export default function ProfilePage() {
                               type={f.type}
                               name={f.key}
                               autoComplete={f.autoComplete}
+                              {...(f.key === 'phone' ? { inputMode: 'numeric' as const, maxLength: 10 } : {})}
                               aria-label={f.label}
                               aria-invalid={!!p.fieldError}
                               value={p.draft}
@@ -514,6 +501,14 @@ export default function ProfilePage() {
         </div>
       </div>
 
+      {editOpen && (
+        <EditProfileDialog
+          initial={{ fullName: user?.fullName ?? '', email: user?.email ?? '', phone: user?.phone ?? '' }}
+          onClose={() => setEditOpen(false)}
+          onSubmit={p.saveProfile}
+          submitting={p.saving}
+        />
+      )}
       {pwOpen && (
         <ChangePasswordDialog
           onClose={() => setPwOpen(false)}

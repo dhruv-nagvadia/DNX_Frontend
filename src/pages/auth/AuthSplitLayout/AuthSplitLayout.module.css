@@ -9,6 +9,7 @@
   grid-template-columns: 1fr 1fr;
   min-height: 100vh;
   min-height: 100dvh;
+  min-height: 100dvh;
   background: var(--color-background);
   font-family: var(--font-family);
 }
@@ -70,38 +71,13 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 14px;
 }
 
-.mark {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-}
-
-.brandDivider {
-  width: 1.5px;
-  height: 40px;
-  background: rgba(255, 255, 255, 0.7);
-}
-
-.brandText {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-  text-align: left;
-}
-
-.brandName {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.brandSub {
-  font-size: var(--m-fs-body);
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.88);
+/* Horizontal logo lockup (icon + DNX / Provider Portal) for the navy panel. */
+.lockup {
+  display: block;
+  height: 52px;
+  width: auto;
 }
 
 .pitch {
@@ -412,25 +388,8 @@
     align-items: flex-start;
   }
 
-  .mark {
-    width: 36px;
-    height: 36px;
-  }
-
-  .brand {
-    gap: 14px;
-  }
-
-  .brandDivider {
-    height: 32px;
-  }
-
-  .brandName {
-    font-size: 18px;
-  }
-
-  .brandSub {
-    font-size: var(--m-fs-sm);
+  .lockup {
+    height: 44px;
   }
 
   .pitch {

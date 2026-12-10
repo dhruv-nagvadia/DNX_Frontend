@@ -18,13 +18,17 @@ export type AccountField = 'fullName' | 'email' | 'phone';
 export type AppearanceMode = 'light' | 'dark';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^[6-9]\d{9}$/;
 
-function validateField(field: AccountField, value: string): string | null {
+export function validateField(field: AccountField, value: string): string | null {
   const v = value.trim();
-  if (field === 'fullName') return v.length >= 2 ? null : 'Enter at least 2 characters.';
+  if (field === 'fullName') {
+    if (v.length < 2) return 'Enter at least 2 characters.';
+    return /\p{L}/u.test(v) ? null : 'Enter a valid name — it must include letters.';
+  }
   if (field === 'email') return EMAIL_RE.test(v) ? null : 'Enter a valid email address.';
-  if (!/^[+\d\s()-]+$/.test(v)) return 'Use digits, spaces, +, ( ) or - only.';
-  return v.replace(/\D/g, '').length >= 8 ? null : 'Enter at least 8 digits.';
+  // Phone: exactly 10 digits, same rule as signup.
+  return PHONE_RE.test(v) ? null : 'Enter a valid 10-digit mobile number.';
 }
 
 /** Light / Dark on top of the shared theme util (light is the default). */
@@ -82,7 +86,8 @@ export function useProfilePage() {
     setFieldError(null);
   };
   const onDraft = (value: string) => {
-    setDraft(value);
+    // The phone field takes digits only and stops at 10, so it can't hold more.
+    setDraft(editingField === 'phone' ? value.replace(/\D/g, '').slice(0, 10) : value);
     if (fieldError) setFieldError(null);
   };
 
@@ -109,6 +114,17 @@ export function useProfilePage() {
         ),
       );
     }
+  };
+
+  /** Saves several account fields at once (the "Edit profile" popup). Throws on failure so the popup can show why. */
+  const saveProfile = async (values: Partial<Record<AccountField, string>>) => {
+    const data: Partial<Record<AccountField, string>> = {};
+    (Object.keys(values) as AccountField[]).forEach((k) => {
+      const v = values[k]?.trim();
+      if (v) data[k] = v;
+    });
+    const updated = await updateMe(data).unwrap();
+    dispatch(setCurrentUser(updated));
   };
 
   /** Uploads a new avatar photo, then saves its URL onto the account. */
@@ -154,6 +170,7 @@ export function useProfilePage() {
     cancelEdit,
     onDraft,
     saveField,
+    saveProfile,
     photoError,
     uploadingPhoto,
     changePhoto,

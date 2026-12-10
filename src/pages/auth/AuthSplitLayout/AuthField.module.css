@@ -11,6 +11,11 @@
   color: var(--m-ink);
 }
 
+/* Required-field marker ("*") after the label text. */
+.required {
+  color: var(--color-error);
+}
+
 .control {
   display: flex;
   align-items: center;

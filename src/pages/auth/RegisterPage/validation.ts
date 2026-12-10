@@ -1,5 +1,7 @@
 import { RegisterErrors, RegisterForm } from './types';
 
+/** A name needs at least one letter (any language) — digits/symbols alone aren't a name. */
+const HAS_LETTER_RE = /\p{L}/u;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Indian mobile numbers: 10 digits starting 6-9. The +91 prefix is implicit. */
 const PHONE_RE = /^[6-9]\d{9}$/;
@@ -10,6 +12,7 @@ export function validateRegister(form: RegisterForm): RegisterErrors {
 
   if (!form.fullName.trim()) errors.fullName = 'Full name is required';
   else if (form.fullName.trim().length < 2) errors.fullName = 'Enter your full name';
+  else if (!HAS_LETTER_RE.test(form.fullName)) errors.fullName = 'Enter a valid name — it must include letters';
 
   if (!form.email.trim()) errors.email = 'Email is required';
   else if (!EMAIL_RE.test(form.email.trim())) errors.email = 'Enter a valid email address';

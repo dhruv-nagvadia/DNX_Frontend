@@ -79,6 +79,10 @@ export function useBusinessHours(providerId: string, initial: BusinessHour[]) {
   const [form, setForm] = useState<FormState>(() => toForm(initial));
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Nothing open has ever been stored: the form is showing suggested defaults, which
+  // must be saveable as-is (otherwise "no changes" would leave Save disabled and the
+  // owner could never set them).
+  const [hoursStored, setHoursStored] = useState(() => initial.some((h) => h.isOpen));
 
   const { days, hasBreak, breakStart, breakEnd } = form;
 
@@ -89,8 +93,8 @@ export function useBusinessHours(providerId: string, initial: BusinessHour[]) {
     [days, hasBreak, breakStart, breakEnd],
   );
   const dirty = useMemo(
-    () => fingerprint(payload) !== fingerprint(baseline),
-    [payload, baseline],
+    () => !hoursStored || fingerprint(payload) !== fingerprint(baseline),
+    [hoursStored, payload, baseline],
   );
 
   const edit = useCallback((fn: (prev: FormState) => FormState) => {
@@ -170,6 +174,7 @@ export function useBusinessHours(providerId: string, initial: BusinessHour[]) {
     try {
       await setBusinessHours({ id: providerId, hours: payload }).unwrap();
       setBaseline(payload);
+      setHoursStored(payload.some((h) => h.isOpen));
       setForm((prev) => ({ ...prev, days: payload }));
       setSaved(true);
     } catch {
@@ -183,6 +188,7 @@ export function useBusinessHours(providerId: string, initial: BusinessHour[]) {
     breakStart,
     breakEnd,
     dirty,
+    hoursStored,
     saving,
     saved,
     error,

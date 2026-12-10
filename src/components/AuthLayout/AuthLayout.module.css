@@ -2,6 +2,7 @@
   display: grid;
   grid-template-columns: 1.02fr 0.98fr;
   min-height: 100vh;
+  min-height: 100dvh;
   /* dvh avoids the mobile-browser chrome jump; vh above is the fallback. */
   min-height: 100dvh;
   overflow-x: hidden;

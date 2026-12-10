@@ -1,10 +1,13 @@
 import { FormEvent, useState } from 'react';
-import { Lock, Trash2 } from 'lucide-react';
+import { Lock, Trash2, UserPen } from 'lucide-react';
 
 import { Checkbox } from '@/components/Checkbox';
 import { FormDialog } from '@/components/FormDialog';
 import { PasswordField } from '@/components/PasswordField';
+import { TextField } from '@/components/TextField';
 import { apiErrorMessage } from '@/utils/apiError';
+
+import { AccountField, validateField } from './useProfilePage';
 
 
 export function ChangePasswordDialog({
@@ -157,6 +160,108 @@ export function DeleteAccountDialog({
         label="I understand this can’t be undone."
         checked={understood}
         onChange={(e) => setUnderstood(e.target.checked)}
+      />
+    </FormDialog>
+  );
+}
+
+type ProfileValues = Record<AccountField, string>;
+
+/** "Edit profile": name, email and phone in one popup, saved together. */
+export function EditProfileDialog({
+  initial,
+  onClose,
+  onSubmit,
+  submitting,
+}: {
+  initial: ProfileValues;
+  onClose: () => void;
+  onSubmit: (values: ProfileValues) => Promise<void>;
+  submitting: boolean;
+}) {
+  const [values, setValues] = useState<ProfileValues>(initial);
+  const [errors, setErrors] = useState<Partial<Record<AccountField, string>>>({});
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const change = (field: AccountField, value: string) => {
+    // Phone takes digits only and stops at 10, same as the single-field editor.
+    setValues((v) => ({ ...v, [field]: field === 'phone' ? value.replace(/\D/g, '').slice(0, 10) : value }));
+    setErrors((e) => ({ ...e, [field]: undefined }));
+  };
+
+  const unchanged = (Object.keys(values) as AccountField[]).every(
+    (k) => values[k].trim() === (initial[k] ?? '').trim(),
+  );
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setServerError(null);
+    const errs: typeof errors = {};
+    (Object.keys(values) as AccountField[]).forEach((k) => {
+      const invalid = validateField(k, values[k]);
+      if (invalid) errs[k] = invalid;
+    });
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    try {
+      await onSubmit(values);
+      onClose();
+    } catch (err) {
+      const msg = apiErrorMessage(err, 'Could not save your profile. Please try again.');
+      if (/phone/i.test(msg)) setErrors({ phone: msg });
+      else if (/email/i.test(msg)) setErrors({ email: msg });
+      else setServerError(msg);
+    }
+  };
+
+  return (
+    <FormDialog
+      open
+      size="sm"
+      title="Edit profile"
+      subtitle="Update your name, email and phone, then save them together."
+      icon={<UserPen size={20} />}
+      onClose={onClose}
+      onSubmit={submit}
+      error={serverError}
+      submitLabel="Save changes"
+      submitting={submitting}
+      submittingLabel="Saving…"
+      submitDisabled={unchanged}
+      initialFocus="firstField"
+    >
+      <TextField
+        dense
+        label="Full name"
+        name="fullName"
+        autoComplete="name"
+        value={values.fullName}
+        error={errors.fullName}
+        onChange={(e) => change('fullName', e.target.value)}
+      />
+      <TextField
+        dense
+        label="Email"
+        name="email"
+        type="email"
+        autoComplete="email"
+        value={values.email}
+        error={errors.email}
+        onChange={(e) => change('email', e.target.value)}
+      />
+      <TextField
+        dense
+        label="Phone"
+        name="phone"
+        type="tel"
+        inputMode="numeric"
+        maxLength={10}
+        autoComplete="tel-national"
+        prefix="+91"
+        placeholder="9876543210"
+        value={values.phone}
+        error={errors.phone}
+        onChange={(e) => change('phone', e.target.value)}
       />
     </FormDialog>
   );

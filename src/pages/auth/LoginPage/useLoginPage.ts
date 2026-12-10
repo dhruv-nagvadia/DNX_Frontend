@@ -68,6 +68,9 @@ export function useLoginPage() {
             email: result.email,
             fullName: result.fullName,
             role: result.role,
+            phone: result.phone,
+            avatarUrl: result.avatarUrl,
+            createdAt: result.createdAt,
           }),
         );
         // Providers see all their businesses; customers go to the home page.

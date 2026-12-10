@@ -107,11 +107,11 @@
   z-index: 1;
 }
 
-/* Brand: logo mark stacked above the two-line wordmark. */
+/* Brand: logo mark at the left of the two-line wordmark. */
 .brand {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-direction: row;
+  align-items: center;
   gap: 10px;
   padding: 4px 8px;
   color: var(--sb-text);
@@ -124,8 +124,8 @@
 }
 .logo {
   display: block;
-  width: 36px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   flex: 0 0 auto;
   color: var(--sb-logo);
   filter: drop-shadow(0 4px 12px rgba(30, 91, 255, 0.35));
@@ -382,8 +382,8 @@
   padding: 4px 0;
 }
 .sidebarCollapsed .logo {
-  width: 36px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
 }
 .sidebarCollapsed .brandText,
 .sidebarCollapsed .wordmark,
@@ -602,6 +602,9 @@
   .shell,
   .shellCollapsed {
     grid-template-columns: 1fr;
+    /* Top bar keeps its own height; the page takes the rest (a short page
+       used to stretch the bar). */
+    grid-template-rows: auto 1fr;
   }
   .sidebar,
   .sidebarCollapsed {
@@ -738,5 +741,229 @@
   .navLabel,
   .sidebarCollapsed .navLabel {
     display: none;
+  }
+}
+
+/* "N new" badge on the Bookings link — new bookings waiting to be confirmed. */
+.navBadge {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+}
+.navBadgeText {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6);
+  animation: navBadgePulse 2s ease-out infinite;
+}
+.navBadgeDot {
+  display: none;
+}
+@keyframes navBadgePulse {
+  70% {
+    box-shadow: 0 0 0 7px rgba(239, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+/* Icon-only rail: collapse the pill to a small count bubble on the icon. */
+.sidebarCollapsed .navBadge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  margin: 0;
+}
+.sidebarCollapsed .navBadgeText {
+  display: none;
+}
+.sidebarCollapsed .navBadgeDot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .navBadgeText {
+    animation: none;
+  }
+}
+
+/* ── Phones: primary nav becomes a bottom tab bar ─────────────────────── */
+.labelShort {
+  display: none;
+}
+.moreBtn,
+.moreScrim,
+.moreSheet {
+  display: none;
+}
+.moreBtn {
+  border: none;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .shell,
+  .shellCollapsed {
+    /* Room for the fixed bar so the last content isn't hidden behind it. */
+    padding-bottom: calc(66px + env(safe-area-inset-bottom));
+  }
+  .sidebar,
+  .sidebarCollapsed {
+    justify-content: space-between;
+  }
+  .brandText,
+  .wordmark,
+  .sidebarCollapsed .brandText,
+  .sidebarCollapsed .wordmark {
+    display: flex;
+  }
+  .wordmarkSub {
+    display: none;
+  }
+
+  .nav,
+  .sidebarCollapsed .nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    flex: none;
+    width: auto;
+    justify-content: space-around;
+    align-items: stretch;
+    gap: 0;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    overflow: visible;
+    background: linear-gradient(100deg, var(--sb-from) 0%, var(--sb-mid) 60%, var(--sb-to) 100%);
+    box-shadow: 0 -6px 20px rgba(8, 20, 70, 0.25);
+  }
+  .nav .navItem,
+  .sidebarCollapsed .nav .navItem,
+  .sidebarCollapsed .nav .navItemActive {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 4px 2px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 12px;
+  }
+  .nav .navLabel,
+  .sidebarCollapsed .nav .navLabel {
+    display: block;
+    max-width: 100%;
+  }
+  .nav .navSecondary {
+    display: none;
+  }
+  .nav .labelFull {
+    display: none;
+  }
+  .nav .labelShort {
+    display: inline;
+  }
+  .nav .moreBtn {
+    display: flex;
+  }
+  .shellTyping .nav {
+    display: none;
+  }
+  .shellTyping {
+    padding-bottom: 0;
+  }
+
+  /* Badge: small count bubble on the icon (the "N new" pill won't fit). */
+  .navBadge,
+  .sidebarCollapsed .navBadge {
+    position: absolute;
+    top: 2px;
+    left: calc(50% + 6px);
+    right: auto;
+    margin: 0;
+  }
+  .navBadgeText,
+  .sidebarCollapsed .navBadgeText {
+    display: none;
+  }
+  .navBadgeDot,
+  .sidebarCollapsed .navBadgeDot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    box-shadow: 0 0 0 2px var(--sb-mid);
+  }
+
+  /* "More" sheet */
+  .moreScrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    border: none;
+    background: rgba(8, 15, 40, 0.4);
+  }
+  .moreSheet {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    z-index: 61;
+    padding: 8px;
+    border-radius: 18px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 12px 40px rgba(8, 20, 70, 0.3);
+  }
+  .moreSheet .navItem {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 14px;
+    font-size: 15px;
+    color: var(--m-ink);
+    border-radius: 12px;
+  }
+  .moreSheet .navItem:hover {
+    background: var(--m-pill-blue-bg);
+  }
+  .moreSheet .navItemActive,
+  .moreSheet .navItemActive:hover {
+    color: #fff;
+  }
+  .moreSheet .navLabel {
+    display: block;
   }
 }

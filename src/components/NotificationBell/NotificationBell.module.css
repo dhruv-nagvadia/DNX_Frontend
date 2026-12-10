@@ -52,6 +52,7 @@
   width: 380px;
   max-width: calc(100vw - 24px);
   max-height: min(78vh, 560px);
+  max-height: min(78dvh, 560px);
   display: flex;
   flex-direction: column;
   background: var(--color-surface);

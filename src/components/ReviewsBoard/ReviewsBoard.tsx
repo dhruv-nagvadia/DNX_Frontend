@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowDown,
   ArrowUp,
   CalendarDays,
   CheckCircle2,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   MessageSquare,
@@ -20,13 +18,13 @@ import {
 
 import { AppShell } from '@/components/AppShell';
 import { NotificationBell } from '@/components/NotificationBell';
+import { ProfileMenu } from '@/components/ProfileMenu';
 import { Skeleton } from '@/components/Skeleton';
 import {
   useGetAllProductReviewsQuery,
   useGetAllReviewsQuery,
   useGetMyBusinessesQuery,
 } from '@/redux/api/provider/providerApi';
-import { useAppSelector } from '@/redux/hooks';
 
 import { Dropdown } from './Dropdown';
 import { ReviewCard } from './ReviewCard';
@@ -36,7 +34,6 @@ import {
   SortKey,
   fromBusinessReview,
   fromProductReview,
-  initialsOf,
   monthCounts,
   sortReviews,
 } from './reviewsUtil';
@@ -64,7 +61,6 @@ interface ReviewsBoardProps {
  * business & product reviews with inline replies, and pagination.
  */
 export function ReviewsBoard({ lockedBusinessId, onBusinessChange }: ReviewsBoardProps) {
-  const user = useAppSelector((s) => s.user.currentUser);
   const bizQ = useGetAllReviewsQuery();
   const prodQ = useGetAllProductReviewsQuery();
   const businessesQ = useGetMyBusinessesQuery();
@@ -200,7 +196,6 @@ export function ReviewsBoard({ lockedBusinessId, onBusinessChange }: ReviewsBoar
   const isError = (bizQ.isError && !bizQ.data) || (prodQ.isError && !prodQ.data);
 
   const bizLabel = businesses.find((b) => b.id === businessId)?.businessName ?? 'All businesses';
-  const fullName = user?.fullName ?? '';
 
   const header = (
     <div className={styles.topBar}>
@@ -224,17 +219,7 @@ export function ReviewsBoard({ lockedBusinessId, onBusinessChange }: ReviewsBoar
         <div className={styles.bellWrap}>
           <NotificationBell />
         </div>
-        <Link className={styles.profileChip} to="/profile">
-          {user?.avatarUrl ? (
-            <img className={styles.profileAvatarImg} src={user.avatarUrl} alt="" aria-hidden="true" />
-          ) : (
-            <span className={styles.profileAvatar} aria-hidden="true">
-              {initialsOf(fullName || 'DNX')}
-            </span>
-          )}
-          <span className={styles.profileName}>{fullName || 'Your account'}</span>
-          <ChevronDown size={16} aria-hidden="true" />
-        </Link>
+        <ProfileMenu />
       </div>
     </div>
   );

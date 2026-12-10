@@ -45,15 +45,7 @@ function useNow(): Date {
 }
 
 /** Blue on/off switch. */
-function Switch({
-  on,
-  onToggle,
-  label,
-}: {
-  on: boolean;
-  onToggle: () => void;
-  label: string;
-}) {
+function Switch({ on, onToggle, label }: { on: boolean; onToggle: () => void; label: string }) {
   return (
     <button
       type="button"
@@ -79,6 +71,7 @@ export function BusinessHours({
   businessName,
   coverImage,
   onOpenCalendar,
+  compact = false,
 }: BusinessHoursProps) {
   const {
     days,
@@ -86,6 +79,7 @@ export function BusinessHours({
     breakStart,
     breakEnd,
     dirty,
+    hoursStored,
     saving,
     error,
     toggleDay,
@@ -114,10 +108,7 @@ export function BusinessHours({
   );
 
   // Live status uses what's SAVED, not unsaved edits.
-  const status = useMemo(
-    () => computeStatus(now, hours, overrides ?? []),
-    [now, hours, overrides],
-  );
+  const status = useMemo(() => computeStatus(now, hours, overrides ?? []), [now, hours, overrides]);
 
   const orderedDays = useMemo(
     () =>
@@ -138,48 +129,52 @@ export function BusinessHours({
 
   return (
     <div className={styles.root}>
-      {/* ── Summary tiles ─────────────────────────────────────────── */}
-      <div className={styles.tiles}>
-        <div className={`${styles.tile} ${styles.tile_mint}`}>
-          <span className={styles.tileIcon}>
-            <DoorOpen size={20} aria-hidden="true" />
-          </span>
-          <div className={styles.tileText}>
-            <span className={styles.tileLabel}>Open Now</span>
-            <span className={styles.tileValue}>{statusLabel}</span>
-            <span className={styles.tileSub}>{status.detail}</span>
+      {!compact && (
+        <>
+          {/* ── Summary tiles ─────────────────────────────────────────── */}
+          <div className={styles.tiles}>
+            <div className={`${styles.tile} ${styles.tile_mint}`}>
+              <span className={styles.tileIcon}>
+                <DoorOpen size={20} aria-hidden="true" />
+              </span>
+              <div className={styles.tileText}>
+                <span className={styles.tileLabel}>Open Now</span>
+                <span className={styles.tileValue}>{statusLabel}</span>
+                <span className={styles.tileSub}>{status.detail}</span>
+              </div>
+            </div>
+            <div className={`${styles.tile} ${styles.tile_blue}`}>
+              <span className={styles.tileIcon}>
+                <CalendarDays size={20} aria-hidden="true" />
+              </span>
+              <div className={styles.tileText}>
+                <span className={styles.tileLabel}>Open Days</span>
+                <span className={styles.tileValue}>{openCount} / 7</span>
+              </div>
+            </div>
+            <div className={`${styles.tile} ${styles.tile_lavender}`}>
+              <span className={styles.tileIcon}>
+                <Timer size={20} aria-hidden="true" />
+              </span>
+              <div className={styles.tileText}>
+                <span className={styles.tileLabel}>Hours per Week</span>
+                <span className={styles.tileValue}>{fmtDuration(weeklyMinutes)}</span>
+              </div>
+            </div>
+            <div className={`${styles.tile} ${styles.tile_peach}`}>
+              <span className={styles.tileIcon}>
+                <Coffee size={20} aria-hidden="true" />
+              </span>
+              <div className={styles.tileText}>
+                <span className={styles.tileLabel}>Daily Break</span>
+                <span className={styles.tileValue}>
+                  {hasBreak ? fmtRange(breakStart, breakEnd) : 'No break'}
+                </span>
+              </div>
+            </div>
           </div>
-        </div>
-        <div className={`${styles.tile} ${styles.tile_blue}`}>
-          <span className={styles.tileIcon}>
-            <CalendarDays size={20} aria-hidden="true" />
-          </span>
-          <div className={styles.tileText}>
-            <span className={styles.tileLabel}>Open Days</span>
-            <span className={styles.tileValue}>{openCount} / 7</span>
-          </div>
-        </div>
-        <div className={`${styles.tile} ${styles.tile_lavender}`}>
-          <span className={styles.tileIcon}>
-            <Timer size={20} aria-hidden="true" />
-          </span>
-          <div className={styles.tileText}>
-            <span className={styles.tileLabel}>Hours per Week</span>
-            <span className={styles.tileValue}>{fmtDuration(weeklyMinutes)}</span>
-          </div>
-        </div>
-        <div className={`${styles.tile} ${styles.tile_peach}`}>
-          <span className={styles.tileIcon}>
-            <Coffee size={20} aria-hidden="true" />
-          </span>
-          <div className={styles.tileText}>
-            <span className={styles.tileLabel}>Daily Break</span>
-            <span className={styles.tileValue}>
-              {hasBreak ? fmtRange(breakStart, breakEnd) : 'No break'}
-            </span>
-          </div>
-        </div>
-      </div>
+        </>
+      )}
 
       <div className={styles.columns}>
         {/* ── Weekly schedule ──────────────────────────────────────── */}
@@ -264,7 +259,11 @@ export function BusinessHours({
 
           <div className={styles.footer}>
             <span className={styles.footerNote} role="status">
-              {dirty ? 'You have unsaved changes' : 'All changes saved'}
+              {!hoursStored
+                ? 'Not saved yet — save to set these hours'
+                : dirty
+                  ? 'You have unsaved changes'
+                  : 'All changes saved'}
             </span>
             <div className={styles.footerActions}>
               <button
@@ -388,23 +387,25 @@ export function BusinessHours({
             </div>
           </ModernCard>
 
-          {/* ── Holiday tip ────────────────────────────────────────── */}
-          <div className={styles.tip}>
-            <CalendarDays size={20} className={styles.tipIcon} aria-hidden="true" />
-            <div className={styles.tipText}>
-              <span className={styles.tipTitle}>Holiday or special hours?</span>
-              <span className={styles.tipBody}>
-                Set them for a specific date in the{' '}
-                {onOpenCalendar ? (
-                  <button type="button" className={styles.tipLink} onClick={onOpenCalendar}>
-                    Calendar tab <ArrowRight size={15} aria-hidden="true" />
-                  </button>
-                ) : (
-                  <strong>Calendar tab</strong>
-                )}
-              </span>
+          {/* ── Holiday tip (not in first-time setup) ─────────────── */}
+          {!compact && (
+            <div className={styles.tip}>
+              <CalendarDays size={20} className={styles.tipIcon} aria-hidden="true" />
+              <div className={styles.tipText}>
+                <span className={styles.tipTitle}>Holiday or special hours?</span>
+                <span className={styles.tipBody}>
+                  Set them for a specific date in the{' '}
+                  {onOpenCalendar ? (
+                    <button type="button" className={styles.tipLink} onClick={onOpenCalendar}>
+                      Calendar tab <ArrowRight size={15} aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <strong>Calendar tab</strong>
+                  )}
+                </span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

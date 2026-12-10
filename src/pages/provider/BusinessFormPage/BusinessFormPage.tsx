@@ -21,10 +21,11 @@ import {
 
 import { AlertBanner } from '@/components/AlertBanner';
 import { AppShell } from '@/components/AppShell';
-import { useAppShell } from '@/components/AppShell/useAppShell';
 import shellStyles from '@/components/AppShell/AppShell.module.css';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { NotificationBell } from '@/components/NotificationBell';
+import { ProfileMenu } from '@/components/ProfileMenu';
+import { useGetMyBusinessQuery } from '@/redux/api/provider/providerApi';
 import { Skeleton } from '@/components/Skeleton';
 
 import { DoneCard } from './DoneCard';
@@ -36,7 +37,10 @@ import styles from './BusinessFormPage.module.css';
 
 const DESCRIPTION_MAX = 500;
 
-const STEP_COPY: Record<BusinessStepId, { label: string; title: string; subtitle: string; optional?: boolean; tip: string }> = {
+const STEP_COPY: Record<
+  BusinessStepId,
+  { label: string; title: string; subtitle: string; optional?: boolean; tip: string }
+> = {
   type: {
     label: 'Business type',
     title: 'What kind of business is this?',
@@ -77,18 +81,6 @@ const DONE_TIP =
 
 // Pastel tile backgrounds, cycled across the category grid.
 const TINTS = ['tintBlue', 'tintLavender', 'tintPeach', 'tintMint', 'tintPink'] as const;
-
-/** Returns up to two initials for the account avatar (mirrors AppShell's own). */
-function initialsOf(name: string): string {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('') || 'DN'
-  );
-}
 
 /** Accessible on/off switch styled like the mockup. */
 function Switch({
@@ -160,7 +152,11 @@ export default function BusinessFormPage() {
     autoFilled,
     photoError,
   } = useBusinessForm();
-  const { user } = useAppShell();
+
+  // Whether the just-created business has its hours yet (same query DoneCard uses, so
+  // it's deduped) — until it does, the page is only the required hours step.
+  const { data: createdFresh } = useGetMyBusinessQuery(created?.id ?? '', { skip: !created });
+  const createdHoursSet = (createdFresh ?? created)?.businessHours.some((h) => h.isOpen) ?? false;
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -191,13 +187,7 @@ export default function BusinessFormPage() {
 
       <div className={shellStyles.topbarActions}>
         <NotificationBell />
-        <Link className={`${shellStyles.topbarProfile} ${styles.profileChip}`} to="/profile" aria-label="Your profile">
-          <span className={shellStyles.topbarAvatar} aria-hidden="true">
-            {initialsOf(user?.fullName ?? 'DNX')}
-          </span>
-          {user?.fullName && <span className={styles.topbarName}>{user.fullName}</span>}
-          <ChevronDown size={16} aria-hidden="true" className={styles.topbarChevron} />
-        </Link>
+        <ProfileMenu compact />
       </div>
     </>
   );
@@ -352,7 +342,9 @@ export default function BusinessFormPage() {
                           })}
                         </div>
                       )}
-                      {errors.categoryId && <p className={styles.fieldError}>{errors.categoryId}</p>}
+                      {errors.categoryId && (
+                        <p className={styles.fieldError}>{errors.categoryId}</p>
+                      )}
                     </div>
 
                     {form.categoryId && subcategories.length > 0 && (
@@ -371,7 +363,9 @@ export default function BusinessFormPage() {
                             </button>
                           ))}
                         </div>
-                        {errors.subcategoryId && <p className={styles.fieldError}>{errors.subcategoryId}</p>}
+                        {errors.subcategoryId && (
+                          <p className={styles.fieldError}>{errors.subcategoryId}</p>
+                        )}
                       </div>
                     )}
                   </>
@@ -393,7 +387,9 @@ export default function BusinessFormPage() {
                         onChange={onChange}
                         aria-invalid={!!errors.businessName}
                       />
-                      {errors.businessName && <p className={styles.fieldError}>{errors.businessName}</p>}
+                      {errors.businessName && (
+                        <p className={styles.fieldError}>{errors.businessName}</p>
+                      )}
                     </div>
 
                     <div className={styles.field}>
@@ -529,7 +525,9 @@ export default function BusinessFormPage() {
                           <Banknote size={20} aria-hidden="true" />
                         </span>
                         <div className={styles.optionText}>
-                          <span className={styles.optionTitle}>Accept Cash on Delivery / pay at venue</span>
+                          <span className={styles.optionTitle}>
+                            Accept Cash on Delivery / pay at venue
+                          </span>
                           <span className={styles.optionDesc}>
                             Customers can pay at your business (e.g., cash or card).
                           </span>
@@ -552,8 +550,8 @@ export default function BusinessFormPage() {
                         ) : (
                           form.codEnabled && (
                             <p className={`${styles.optionExtra} ${styles.depositNote}`}>
-                              You collect the cash yourself — DNX&apos;s commission on cash sales is taken off your
-                              next payout.
+                              You collect the cash yourself — DNX&apos;s commission on cash sales is
+                              taken off your next payout.
                             </p>
                           )
                         )}
@@ -581,11 +579,17 @@ export default function BusinessFormPage() {
                         e.dataTransfer.dropEffect = 'copy';
                       }}
                       onDragLeave={(e) => {
-                        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+                        if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                          setDragging(false);
                       }}
                       onDrop={onDrop}
                     >
-                      <CloudUpload size={32} strokeWidth={1.6} className={styles.dropIcon} aria-hidden="true" />
+                      <CloudUpload
+                        size={32}
+                        strokeWidth={1.6}
+                        className={styles.dropIcon}
+                        aria-hidden="true"
+                      />
                       <span className={styles.dropTitle}>Drag &amp; drop photos here</span>
                       <span className={styles.dropOr}>or</span>
                       <button
@@ -618,7 +622,11 @@ export default function BusinessFormPage() {
                         <div className={styles.thumbs}>
                           {images.map((img, i) => (
                             <div className={styles.thumb} key={img.preview}>
-                              <img className={styles.thumbImg} src={img.preview} alt={`Photo ${i + 1}`} />
+                              <img
+                                className={styles.thumbImg}
+                                src={img.preview}
+                                alt={`Photo ${i + 1}`}
+                              />
                               {i === 0 && (
                                 <span className={styles.coverBadge}>
                                   <Star size={12} fill="currentColor" aria-hidden="true" /> Cover
@@ -707,7 +715,9 @@ export default function BusinessFormPage() {
                               value={form[key]}
                               onChange={onChange}
                             />
-                            {autoFilled[key] && form[key] && <span className={styles.autoTag}>Auto-filled</span>}
+                            {autoFilled[key] && form[key] && (
+                              <span className={styles.autoTag}>Auto-filled</span>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -784,7 +794,11 @@ export default function BusinessFormPage() {
                       {submitting ? (
                         <>
                           <span className={styles.spinner} aria-hidden="true" />
-                          {isEdit ? 'Saving…' : images.length > 0 ? 'Creating & uploading…' : 'Creating…'}
+                          {isEdit
+                            ? 'Saving…'
+                            : images.length > 0
+                              ? 'Creating & uploading…'
+                              : 'Creating…'}
                         </>
                       ) : isEdit ? (
                         'Save changes'
@@ -811,14 +825,17 @@ export default function BusinessFormPage() {
             </form>
           )}
 
-          <LivePreview
-            coverUrl={coverUrl}
-            name={form.businessName.trim()}
-            categoryLabel={categoryLabel}
-            city={form.city.trim()}
-            rating={rating}
-            tip={created ? DONE_TIP : copy.tip}
-          />
+          {/* Hidden during the required hours step — that screen is just the hours editor. */}
+          {!(created && !createdHoursSet) && (
+            <LivePreview
+              coverUrl={coverUrl}
+              name={form.businessName.trim()}
+              categoryLabel={categoryLabel}
+              city={form.city.trim()}
+              rating={rating}
+              tip={created ? DONE_TIP : copy.tip}
+            />
+          )}
         </div>
       </div>
     </AppShell>

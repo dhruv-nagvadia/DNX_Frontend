@@ -27,6 +27,7 @@ export function AuthField({
   children,
   type,
   className,
+  required,
   ...inputProps
 }: AuthFieldProps) {
   const [visible, setVisible] = useState(false);
@@ -37,6 +38,12 @@ export function AuthField({
     <div className={styles.field}>
       <label className={styles.label} htmlFor={id}>
         {label}
+        {required && (
+          <span className={styles.required} aria-hidden="true">
+            {' '}
+            *
+          </span>
+        )}
       </label>
       <div className={`${styles.control} ${error ? styles.controlError : ''}`}>
         <Icon size={18} className={styles.leadIcon} aria-hidden="true" />
@@ -49,6 +56,7 @@ export function AuthField({
           id={id}
           type={inputType}
           className={`${styles.input} ${className ?? ''}`}
+          required={required}
           aria-invalid={!!error}
           aria-describedby={error ? errorId : undefined}
           {...inputProps}

@@ -1,27 +1,18 @@
 import { Fragment } from 'react';
-import { Link } from 'react-router-dom';
-import { BellOff, Check, ChevronDown, Inbox } from 'lucide-react';
+import { BellOff, Check, Inbox } from 'lucide-react';
 
 import { AppShell } from '@/components/AppShell';
 import { ModernCard } from '@/components/ModernCard';
 import { KIND_LABEL, NotificationBell, NotificationRow } from '@/components/NotificationBell';
+import { ProfileMenu } from '@/components/ProfileMenu';
 import { Skeleton } from '@/components/Skeleton';
-import { useAppSelector } from '@/redux/hooks';
 
 import { NotificationFilter, useNotificationsPage } from './useNotificationsPage';
 import styles from './NotificationsPage.module.css';
 
-function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || 'D';
-}
-
 /** Full notification history: filter chips, then one card grouped Today / Yesterday / Earlier. */
 export default function NotificationsPage() {
   const p = useNotificationsPage();
-  const user = useAppSelector((s) => s.user.currentUser);
-  const fullName = user?.fullName ?? '';
-  const avatarUrl = user?.avatarUrl ?? null;
 
   const header = (
     <div className={styles.topBar}>
@@ -44,17 +35,7 @@ export default function NotificationsPage() {
         <div className={styles.bellWrap}>
           <NotificationBell />
         </div>
-        <Link className={styles.profileChip} to="/profile">
-          {avatarUrl ? (
-            <img className={styles.profileAvatarImg} src={avatarUrl} alt="" aria-hidden="true" />
-          ) : (
-            <span className={styles.profileAvatar} aria-hidden="true">
-              {initialsOf(fullName || 'DNX')}
-            </span>
-          )}
-          <span className={styles.profileName}>{fullName || 'Your account'}</span>
-          <ChevronDown size={16} aria-hidden="true" />
-        </Link>
+        <ProfileMenu />
       </div>
     </div>
   );

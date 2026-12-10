@@ -5,6 +5,7 @@ import { useRegisterMutation } from '@/redux/api/auth/authApi';
 import { useAppDispatch } from '@/redux/hooks';
 import { resetAllApiCaches } from '@/redux/resetApiCaches';
 import { setCurrentUser } from '@/redux/slices/userSlice';
+import { apiErrorMessage } from '@/utils/apiError';
 import { tokenStorage } from '@/utils/tokenStorage';
 
 import { RegisterErrors, RegisterForm } from './types';
@@ -89,6 +90,9 @@ export function useRegisterPage() {
             email: result.email,
             fullName: result.fullName,
             role: result.role,
+            phone: result.phone,
+            avatarUrl: result.avatarUrl,
+            createdAt: result.createdAt,
           }),
         );
         // Next step: create their first business.
@@ -100,8 +104,12 @@ export function useRegisterPage() {
           // One person can be both a customer and a business owner, so an
           // existing email means "sign in" — never "use another address".
           setAccountExists(true);
+          // The backend says which detail is taken; only the phone case needs its own wording.
+          const phoneTaken = /phone/i.test(apiErrorMessage(err, ''));
           setServerError(
-            'You already have a DNX account with this email. Sign in and you can list your business from there.',
+            phoneTaken
+              ? 'An account with this phone number already exists. Sign in instead, or use a different number.'
+              : 'You already have a DNX account with this email. Sign in and you can list your business from there.',
           );
           return;
         }

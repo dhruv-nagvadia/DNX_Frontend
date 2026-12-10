@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { CalendarDays, IndianRupee, Star, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import logoLockup from '@/assets/images/logo-lockup-dark.png';
+
 import styles from './AuthSplitLayout.module.css';
 
 const FEATURES = [
@@ -10,22 +12,6 @@ const FEATURES = [
   { icon: TrendingUp, text: 'Track earnings and payouts' },
   { icon: Star, text: 'Offers and reviews that grow your business' },
 ] as const;
-
-/** DNX brand mark — a person with a round head and an "X" body. */
-function BrandMark({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <circle cx="35" cy="11" r="9" fill="#2563EB" />
-      <path
-        d="M10 22 L52 56 M52 22 L10 56"
-        stroke="#2563EB"
-        strokeWidth="13"
-        strokeLinecap="round"
-        fill="none"
-      />
-    </svg>
-  );
-}
 
 /** Decorative stat cards under the feature rows in the brand panel (not real data). */
 function PreviewCards() {
@@ -136,12 +122,12 @@ export function AuthSplitLayout({ headline, subhead, children }: AuthSplitLayout
       <aside className={styles.brandPanel}>
         <div className={styles.brandInner}>
           <div className={styles.brand}>
-            <BrandMark className={styles.mark} />
-            <span className={styles.brandDivider} aria-hidden="true" />
-            <span className={styles.brandText}>
-              <span className={styles.brandName}>DNX Marketplace</span>
-              <span className={styles.brandSub}>Provider Portal</span>
-            </span>
+            <img
+              className={styles.lockup}
+              src={logoLockup}
+              alt="DNX Provider Portal"
+              draggable={false}
+            />
           </div>
 
           <div className={styles.pitch}>

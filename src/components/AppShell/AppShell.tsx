@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   CalendarDays,
   ChevronsLeft,
@@ -5,6 +6,7 @@ import {
   CircleHelp,
   Home,
   LogOut,
+  Menu,
   Moon,
   Star,
   Store,
@@ -15,7 +17,10 @@ import {
 } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 
+import logoMark from '@/assets/images/logo-mark.png';
+
 import { useSidebarCollapsed } from '@/hooks/useSidebarCollapsed';
+import { useNewBookingCount } from '@/hooks/useNewBookingCount';
 import { useTheme } from '@/hooks/useTheme';
 import { AppShellProps } from './types';
 import { useAppShell } from './useAppShell';
@@ -33,35 +38,53 @@ function initialsOf(name: string): string {
   );
 }
 
-type NavEntry = { to: string; label: string; icon: typeof Home };
+type NavEntry = {
+  to: string;
+  label: string;
+  icon: typeof Home;
+  short?: string;
+  secondary?: boolean;
+};
 
 /** Primary workspace links (above the divider). */
 const NAV_MAIN: NavEntry[] = [
   { to: '/dashboard', label: 'Dashboard', icon: Home },
-  { to: '/businesses', label: 'My Businesses', icon: Store },
+  { to: '/businesses', label: 'My Businesses', short: 'Businesses', icon: Store },
   // SERVICES-ONLY: label was 'Bookings & Orders' — restore when product businesses return
   { to: '/bookings-orders', label: 'Bookings', icon: CalendarDays },
-  { to: '/coupons', label: 'Coupons / Offers', icon: Tag },
-  { to: '/reviews', label: 'Reviews', icon: Star },
+  // `secondary` links live under "More" in the phone bottom bar.
+  { to: '/coupons', label: 'Coupons / Offers', icon: Tag, secondary: true },
+  { to: '/reviews', label: 'Reviews', icon: Star, secondary: true },
   { to: '/earnings', label: 'Earnings', icon: Wallet },
 ];
 
 /** Account link, below the divider. */
-const NAV_ACCOUNT: NavEntry = { to: '/profile', label: 'Account / Profile', icon: User };
+const NAV_ACCOUNT: NavEntry = {
+  to: '/profile',
+  label: 'Account / Profile',
+  icon: User,
+  secondary: true,
+};
 
 /** Help link, set apart with extra space above it. */
-const NAV_HELP: NavEntry = { to: '/support', label: 'Help & Support', icon: CircleHelp };
+const NAV_HELP: NavEntry = {
+  to: '/support',
+  label: 'Help & Support',
+  icon: CircleHelp,
+  secondary: true,
+};
 
-/** DNX brand mark — a person (round head + X body) in bright blue. */
+/** DNX brand mark — the navy "D" app icon with the growth-chart cue. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 60 53" aria-hidden="true" focusable="false">
-      <g stroke="currentColor" strokeWidth="12.5" strokeLinecap="round">
-        <line x1="9" y1="12" x2="51" y2="44" />
-        <line x1="51" y1="12" x2="9" y2="44" />
-      </g>
-      <circle cx="31" cy="9.5" r="9" fill="currentColor" />
-    </svg>
+    <img
+      className={className}
+      src={logoMark}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      style={{ objectFit: 'contain' }}
+    />
   );
 }
 
@@ -77,20 +100,54 @@ export function AppShell({ children, rail, header }: AppShellProps) {
   const { theme, toggleTheme } = useTheme();
   const { collapsed, toggleCollapsed } = useSidebarCollapsed();
   const name = user?.fullName ?? 'DNX';
+  const newBookings = useNewBookingCount();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [typing, setTyping] = useState(false);
 
-  const renderNavLink = ({ to, label, icon: Icon }: NavEntry) => (
-    <NavLink
-      key={to}
-      to={to}
-      className={({ isActive }) => `${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
-      title={collapsed ? label : undefined}
-      aria-label={collapsed ? label : undefined}
-      data-tooltip={label}
-    >
-      <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
-      <span className={styles.navLabel}>{label}</span>
-    </NavLink>
-  );
+  // Phones: the bottom bar steps aside while a field is focused (the on-screen
+  // keyboard would otherwise push it up over the field being typed in).
+  useEffect(() => {
+    const isField = (el: EventTarget | null) =>
+      el instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+    const onIn = (e: FocusEvent) => isField(e.target) && setTyping(true);
+    const onOut = () => setTyping(false);
+    document.addEventListener('focusin', onIn);
+    document.addEventListener('focusout', onOut);
+    return () => {
+      document.removeEventListener('focusin', onIn);
+      document.removeEventListener('focusout', onOut);
+    };
+  }, []);
+
+  const renderNavLink = ({ to, label, short, icon: Icon, secondary }: NavEntry) => {
+    // New bookings waiting for the provider to confirm.
+    const badge = to === '/bookings-orders' ? newBookings : 0;
+    return (
+      <NavLink
+        key={to}
+        to={to}
+        onClick={() => setMoreOpen(false)}
+        className={({ isActive }) =>
+          `${styles.navItem} ${isActive ? styles.navItemActive : ''} ${secondary ? styles.navSecondary : ''}`
+        }
+        title={collapsed ? label : undefined}
+        aria-label={badge > 0 ? `${label}, ${badge} new` : collapsed ? label : undefined}
+        data-tooltip={label}
+      >
+        <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+        <span className={styles.navLabel}>
+          <span className={short ? styles.labelFull : undefined}>{label}</span>
+          {short && <span className={styles.labelShort}>{short}</span>}
+        </span>
+        {badge > 0 && (
+          <span className={styles.navBadge} aria-hidden="true">
+            <span className={styles.navBadgeText}>{badge > 99 ? '99+' : badge} new</span>
+            <span className={styles.navBadgeDot}>{badge > 9 ? '9+' : badge}</span>
+          </span>
+        )}
+      </NavLink>
+    );
+  };
 
   // General screens (dashboard, support, etc.) have no top bar at all — it
   // only appears on pages that supply their own `header` (e.g. a specific
@@ -102,7 +159,9 @@ export function AppShell({ children, rail, header }: AppShellProps) {
   );
 
   return (
-    <div className={`${styles.shell} ${collapsed ? styles.shellCollapsed : ''}`}>
+    <div
+      className={`${styles.shell} ${collapsed ? styles.shellCollapsed : ''} ${typing ? styles.shellTyping : ''}`}
+    >
       <aside className={`${styles.sidebar} ${collapsed ? styles.sidebarCollapsed : ''}`}>
         <span className={styles.sidebarBg} aria-hidden="true" />
         <Link className={styles.brand} to="/dashboard">
@@ -119,7 +178,32 @@ export function AppShell({ children, rail, header }: AppShellProps) {
           {renderNavLink(NAV_ACCOUNT)}
           <span className={styles.navSpacer} aria-hidden="true" />
           {renderNavLink(NAV_HELP)}
+          {/* Phones only: the secondary links open from here. */}
+          <button
+            type="button"
+            className={`${styles.navItem} ${styles.moreBtn} ${moreOpen ? styles.navItemActive : ''}`}
+            onClick={() => setMoreOpen((o) => !o)}
+            aria-expanded={moreOpen}
+            aria-controls="shell-more"
+          >
+            <Menu size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span className={styles.navLabel}>More</span>
+          </button>
         </nav>
+
+        {moreOpen && (
+          <>
+            <button
+              type="button"
+              className={styles.moreScrim}
+              aria-label="Close menu"
+              onClick={() => setMoreOpen(false)}
+            />
+            <div id="shell-more" className={styles.moreSheet} role="menu">
+              {[...NAV_MAIN, NAV_ACCOUNT, NAV_HELP].filter((n) => n.secondary).map(renderNavLink)}
+            </div>
+          </>
+        )}
 
         <div className={styles.account}>
           {user?.avatarUrl ? (

@@ -1,0 +1,150 @@
+.root {
+  position: relative;
+}
+
+/* The chip: avatar, name and arrow in one button. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 4px 4px;
+  border: 0;
+  border-radius: var(--m-radius-pill);
+  background: transparent;
+  color: var(--m-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.chip:hover,
+.chipOpen {
+  background: var(--m-table-head);
+}
+.chip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-primary-ring);
+}
+
+.avatar,
+.avatarImg {
+  flex: 0 0 auto;
+  width: var(--m-avatar);
+  height: var(--m-avatar);
+  border-radius: 50%;
+  box-shadow: var(--m-shadow-card);
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(140deg, var(--color-accent), var(--color-accent-2));
+  color: var(--color-ink);
+  font-size: var(--m-fs-sm);
+  font-weight: 800;
+}
+.avatarImg {
+  object-fit: cover;
+}
+
+.name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--m-fs-body);
+  font-weight: 600;
+}
+.chip:hover .name,
+.chipOpen .name {
+  color: var(--m-link);
+}
+
+/* Slim top bars (business pages): smaller avatar and text. */
+.compact .avatar,
+.compact .avatarImg {
+  width: 28px;
+  height: 28px;
+  box-shadow: none;
+}
+.compact .avatar {
+  font-size: var(--m-fs-xs);
+}
+.compact .name {
+  font-size: var(--font-size-sm);
+}
+
+.chevron {
+  color: var(--color-text-secondary);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 640px) {
+  .name {
+    display: none;
+  }
+}
+
+/* The dropdown. */
+.panel {
+  position: fixed;
+  z-index: 100;
+  width: 240px;
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--m-divider);
+  border-radius: var(--m-radius-card);
+  box-shadow: var(--shadow-xl), var(--m-shadow-card);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 10px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--m-divider);
+}
+.whoName,
+.whoEmail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.whoName {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--m-ink);
+}
+.whoEmail {
+  font-size: var(--m-fs-xs);
+  color: var(--color-text-secondary);
+}
+
+.item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--m-ink);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.item:hover,
+.item:focus-visible {
+  outline: none;
+  background: var(--m-table-head);
+}
+.itemDanger {
+  color: var(--color-error);
+}

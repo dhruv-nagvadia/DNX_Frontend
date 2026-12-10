@@ -1,5 +1,5 @@
 import { KeyboardEvent, ReactNode, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowDown,
@@ -22,6 +22,7 @@ import { BusinessChecklist } from '@/components/BusinessChecklist';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { NotificationBell } from '@/components/NotificationBell';
+import { ProfileMenu } from '@/components/ProfileMenu';
 import { Pill, PillTone } from '@/components/Pill';
 import { Skeleton } from '@/components/Skeleton';
 import { OrderStatus, ProviderOrder } from '@/redux/api/provider/types';
@@ -80,17 +81,6 @@ function businessTone(id: string): PillTone {
   let hash = 0;
   for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
   return TAG_TONES[hash % TAG_TONES.length];
-}
-
-function initialsOf(name: string): string {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((p) => p[0]?.toUpperCase() ?? '')
-      .join('') || 'DN'
-  );
 }
 
 const ORDER_TONE: Record<OrderStatus, PillTone> = {
@@ -179,7 +169,6 @@ const REVENUE_BAR_HEIGHTS = [32, 52, 76, 100];
 export default function DashboardPage() {
   const {
     fullName,
-    avatarUrl,
     isLoading,
     businesses,
     hasBusinesses,
@@ -276,17 +265,7 @@ export default function DashboardPage() {
           <div className={styles.bellWrap}>
             <NotificationBell />
           </div>
-          <Link className={styles.profileChip} to="/profile">
-            {avatarUrl ? (
-              <img className={styles.profileAvatarImg} src={avatarUrl} alt="" aria-hidden="true" />
-            ) : (
-              <span className={styles.profileAvatar} aria-hidden="true">
-                {initialsOf(fullName || 'DNX')}
-              </span>
-            )}
-            <span className={styles.profileName}>{fullName || 'Your account'}</span>
-            <ChevronDown size={16} aria-hidden="true" />
-          </Link>
+          <ProfileMenu />
         </div>
       </div>
 

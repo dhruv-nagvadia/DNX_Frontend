@@ -66,6 +66,7 @@ export default function RegisterPage() {
           <AuthField
             id="fullName"
             name="fullName"
+            required
             label="Full name"
             icon={User}
             autoComplete="name"
@@ -81,6 +82,7 @@ export default function RegisterPage() {
           <AuthField
             id="email"
             name="email"
+            required
             label="Email"
             icon={Mail}
             type="email"
@@ -97,6 +99,7 @@ export default function RegisterPage() {
           <AuthField
             id="phone"
             name="phone"
+            required
             label="Phone"
             icon={Phone}
             type="tel"
@@ -116,6 +119,7 @@ export default function RegisterPage() {
           <AuthField
             id="password"
             name="password"
+            required
             label="Password"
             icon={Lock}
             passwordToggle
@@ -133,6 +137,7 @@ export default function RegisterPage() {
           <AuthField
             id="confirmPassword"
             name="confirmPassword"
+            required
             label="Confirm password"
             icon={Lock}
             passwordToggle

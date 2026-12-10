@@ -18,7 +18,7 @@ import {
 
 import { AppShell } from '@/components/AppShell';
 import { NotificationBell } from '@/components/NotificationBell';
-import { useAppSelector } from '@/redux/hooks';
+import { ProfileMenu } from '@/components/ProfileMenu';
 import { SUPPORT, supportLinks } from '@/utils/support';
 
 import { HelpIllustration } from './HelpIllustration';
@@ -33,11 +33,6 @@ import {
 } from './supportContent';
 import styles from './SupportPage.module.css';
 
-function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || 'D';
-}
-
 const QUICK_LINKS: { to: string; label: string; icon: ReactNode; tone: string }[] = [
   { to: '/earnings', label: 'Earnings & payouts', icon: <Coins size={20} />, tone: styles.qlGreen },
   { to: '/earnings', label: 'Commission rates', icon: <Percent size={20} />, tone: styles.qlOrange },
@@ -50,9 +45,6 @@ const QUICK_LINKS: { to: string; label: string; icon: ReactNode; tone: string }[
  * support — no ticket/chat-only dead end when something goes wrong mid-job.
  */
 export default function SupportPage() {
-  const user = useAppSelector((s) => s.user.currentUser);
-  const fullName = user?.fullName ?? '';
-  const avatarUrl = user?.avatarUrl ?? null;
 
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<FaqCategory | 'all'>('all');
@@ -85,17 +77,7 @@ export default function SupportPage() {
         <div className={styles.bellWrap}>
           <NotificationBell />
         </div>
-        <Link className={styles.profileChip} to="/profile">
-          {avatarUrl ? (
-            <img className={styles.profileAvatarImg} src={avatarUrl} alt="" aria-hidden="true" />
-          ) : (
-            <span className={styles.profileAvatar} aria-hidden="true">
-              {initialsOf(fullName || 'DNX')}
-            </span>
-          )}
-          <span className={styles.profileName}>{fullName || 'Your account'}</span>
-          <ChevronDown size={16} aria-hidden="true" />
-        </Link>
+        <ProfileMenu />
       </div>
     </div>
   );

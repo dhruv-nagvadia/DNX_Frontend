@@ -110,6 +110,7 @@ export function ServicesManager({
     toggleTravelRequired,
     togglePartialPayEnabled,
     applySuggestion,
+    checkDetails,
     submit,
     remove,
     toggleActive,
@@ -126,6 +127,20 @@ export function ServicesManager({
   useEffect(() => {
     if (editing !== null) setTab('details');
   }, [editing]);
+  // A new service goes step by step: Details → Price & time → Add. Price and duration are
+  // required and start empty, so the provider has to see and set them.
+  const durationMin = (Number(form.hours) || 0) * 60 + (Number(form.minutes) || 0);
+  const priceMissing = form.price.trim() === '' || !(Number(form.price) > 0);
+  const onPriceError = error != null && /price/i.test(error);
+  const onDurationError = error != null && /how long/i.test(error);
+  const handleSubmit = (e: React.FormEvent) => {
+    if (isNew && tab === 'details') {
+      e.preventDefault();
+      if (checkDetails()) setTab('pricing');
+      return;
+    }
+    void submit(e, setTab);
+  };
   const tabs = [
     { id: 'details', label: 'Details' },
     { id: 'pricing', label: 'Price & time' },
@@ -463,12 +478,12 @@ export function ServicesManager({
         title={isNew ? 'Add a service' : 'Edit service'}
         subtitle="What customers can book, with its price and how long it takes."
         onClose={cancel}
-        onSubmit={submit}
+        onSubmit={handleSubmit}
         tabs={tabs}
         activeTab={tab}
         onTabChange={setTab}
         error={error}
-        submitLabel={isNew ? 'Add service' : 'Save changes'}
+        submitLabel={isNew ? (tab === 'details' ? 'Next: price & time' : 'Add service') : 'Save changes'}
         submitting={saving}
       >
         {tab === 'details' && (
@@ -527,7 +542,9 @@ export function ServicesManager({
                     min="0"
                     step="any"
                     inputMode="decimal"
-                    placeholder="500"
+                    placeholder="e.g. 500"
+                    aria-invalid={onPriceError || undefined}
+                    aria-required="true"
                     value={form.price}
                     onChange={onChange}
                   />
@@ -538,7 +555,17 @@ export function ServicesManager({
                   Duration
                 </label>
                 <div className={styles.durationSelects}>
-                  <Select id="hours" name="hours" value={form.hours} onChange={onChange}>
+                  <Select
+                    id="hours"
+                    name="hours"
+                    value={form.hours}
+                    onChange={onChange}
+                    aria-invalid={onDurationError || undefined}
+                    aria-required="true"
+                  >
+                    <option value="" disabled>
+                      Hours
+                    </option>
                     {HOUR_OPTIONS.map((h) => (
                       <option key={h} value={h}>
                         {h} hr
@@ -550,7 +577,12 @@ export function ServicesManager({
                     value={form.minutes}
                     onChange={onChange}
                     aria-label="Duration minutes"
+                    aria-invalid={onDurationError || undefined}
+                    aria-required="true"
                   >
+                    <option value="" disabled>
+                      Minutes
+                    </option>
                     {MINUTE_OPTIONS.map((m) => (
                       <option key={m} value={m}>
                         {m} min
@@ -561,16 +593,18 @@ export function ServicesManager({
               </div>
             </div>
             <p className={styles.formHint}>
-              <Timer size={14} aria-hidden="true" /> Customers book a{' '}
-              <strong>{formatDuration(Number(form.hours) * 60 + Number(form.minutes) || 0)}</strong>{' '}
-              slot
-              {form.price ? (
+              <Timer size={14} aria-hidden="true" />{' '}
+              {priceMissing || durationMin < 1 ? (
                 <>
-                  {' '}
-                  for <strong>₹{Number(form.price).toLocaleString('en-IN')}</strong>
+                  Set <strong>both a price and how long it takes</strong>. A service can't be added
+                  without them.
                 </>
-              ) : null}
-              .
+              ) : (
+                <>
+                  Customers book a <strong>{formatDuration(durationMin)}</strong> slot for{' '}
+                  <strong>₹{Number(form.price).toLocaleString('en-IN')}</strong>.
+                </>
+              )}
             </p>
           </FormSection>
         )}

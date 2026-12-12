@@ -12,9 +12,10 @@ import { useConfirm } from '@/components/ConfirmDialog';
 const EMPTY: ServiceForm = {
   name: '',
   description: '',
+  // Price and duration start empty on purpose: the provider has to set them, not inherit a default.
   price: '',
-  hours: '0',
-  minutes: '30',
+  hours: '',
+  minutes: '',
   travelRequired: false,
   travelBaseFee: '',
   travelPerKm: '',
@@ -116,16 +117,32 @@ export function useServicesManager(providerId: string, businessPartialPayEnabled
     setForm((prev) => ({ ...prev, partialPayEnabled: !prev.partialPayEnabled }));
   }, []);
 
+  /** Step 1 of adding a service: the name must be filled in before moving on to price & duration. */
+  const checkDetails = useCallback((): boolean => {
+    if (form.name.trim().length < 2) {
+      setError('Enter a service name');
+      return false;
+    }
+    return true;
+  }, [form.name]);
+
+  /** `onInvalidTab` is told which tab holds the problem so the dialog can jump to it. */
   const submit = useCallback(
-    async (e: React.FormEvent) => {
+    async (e: React.FormEvent, onInvalidTab?: (tab: 'details' | 'pricing') => void) => {
       e.preventDefault();
       setError(null);
 
+      const fail = (message: string, tab: 'details' | 'pricing') => {
+        setError(message);
+        onInvalidTab?.(tab);
+      };
+
       const price = Number(form.price);
-      const durationMin = Number(form.hours) * 60 + Number(form.minutes);
-      if (form.name.trim().length < 2) return setError('Enter a service name');
-      if (Number.isNaN(price) || price < 0) return setError('Enter a valid price');
-      if (durationMin < 1) return setError('Select a duration (at least a few minutes)');
+      const durationMin = (Number(form.hours) || 0) * 60 + (Number(form.minutes) || 0);
+      if (form.name.trim().length < 2) return fail('Enter a service name', 'details');
+      if (form.price.trim() === '' || Number.isNaN(price)) return fail('Enter the price', 'pricing');
+      if (price <= 0) return fail('Price must be more than ₹0', 'pricing');
+      if (durationMin < 1) return fail('Select how long this service takes', 'pricing');
 
       const travelBaseFee = form.travelRequired ? Number(form.travelBaseFee) || 0 : 0;
       const travelPerKm = form.travelRequired ? Number(form.travelPerKm) || 0 : 0;
@@ -196,6 +213,7 @@ export function useServicesManager(providerId: string, businessPartialPayEnabled
     toggleTravelRequired,
     togglePartialPayEnabled,
     applySuggestion,
+    checkDetails,
     submit,
     remove,
     toggleActive,

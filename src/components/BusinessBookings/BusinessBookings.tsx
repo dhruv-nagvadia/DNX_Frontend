@@ -1,4 +1,4 @@
-import { KeyboardEvent, ReactNode, useMemo, useState } from 'react';
+import { KeyboardEvent, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bell,
   CalendarClock,
@@ -96,7 +96,7 @@ function pageList(page: number, count: number): (number | 'gap')[] {
 
 /** A business's bookings: summary tiles, filterable table and a details panel
  * for moving the selected booking New → Confirmed → In progress → Completed. */
-export function BusinessBookings({ providerId }: BusinessBookingsProps) {
+export function BusinessBookings({ providerId, focusBookingId }: BusinessBookingsProps) {
   // Bookings come from the customer app (a separate client), so refetch on
   // open / focus and poll while the tab is visible.
   const showBusiness = !providerId;
@@ -142,6 +142,22 @@ export function BusinessBookings({ providerId }: BusinessBookingsProps) {
   const [reason, setReason] = useState('');
   // Collect-cash confirmation modal.
   const [settling, setSettling] = useState<ProviderBooking | null>(null);
+
+  // Deep link: once the bookings load, show every date and status, jump to the page the
+  // requested booking is on and select it — so the provider lands on it ready to act.
+  // Applied once, so later filter changes aren't overridden.
+  const focusApplied = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focusBookingId || focusApplied.current === focusBookingId) return;
+    const index = bookings.findIndex((b) => b.id === focusBookingId);
+    if (index < 0) return; // not loaded yet (or no longer exists)
+    focusApplied.current = focusBookingId;
+    setTab('ALL');
+    setDateChoice('ALL');
+    setQuery('');
+    setPage(Math.floor(index / PAGE_SIZE) + 1);
+    setSelectedId(focusBookingId);
+  }, [focusBookingId, bookings]);
 
   const hasToday = bookings.some(isToday);
   const dateFilter: DateFilter = dateChoice ?? (hasToday ? 'TODAY' : 'ALL');

@@ -43,6 +43,8 @@ export function useBusinessDetail() {
   // Allow deep-linking to a specific tab (e.g. dashboard → an order opens Orders).
   const initialTab = (location.state as { tab?: BusinessTab } | null)?.tab ?? 'overview';
   const [activeTab, setActiveTab] = useState<BusinessTab>(initialTab);
+  // A specific booking to open on the Bookings tab (dashboard → "Needs your attention").
+  const focusBookingId = (location.state as { bookingId?: string } | null)?.bookingId;
 
   const notFound = !!error && (error as { status?: number }).status === 404;
   // Any other load failure (e.g. server down / not restarted after a schema change).
@@ -157,6 +159,7 @@ export function useBusinessDetail() {
 
   return {
     business,
+    focusBookingId,
     isLoading,
     notFound,
     loadFailed,

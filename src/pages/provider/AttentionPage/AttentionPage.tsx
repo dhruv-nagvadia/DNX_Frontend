@@ -18,7 +18,7 @@ const whenFmt = new Intl.DateTimeFormat('en-IN', {
 /** Full, unsliced "Needs Your Attention" — every booking needing a confirm or a payment
  * collection, across every business. */
 export default function AttentionPage() {
-  const { isLoading, attention, currency, goToBusiness } = useAttentionPage();
+  const { isLoading, attention, currency, goToBooking } = useAttentionPage();
   const count = attention.length;
 
   return (
@@ -36,7 +36,7 @@ export default function AttentionPage() {
       {attention.map(({ booking, confirm, collect, due }) => (
         <ViewAllRow
           key={booking.id}
-          onOpen={() => goToBusiness(booking.provider.id)}
+          onOpen={() => goToBooking(booking.provider.id, booking.id)}
           lead={
             confirm ? (
               <LeadChip tone="peach" round>

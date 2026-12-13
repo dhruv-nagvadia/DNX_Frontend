@@ -80,6 +80,7 @@ export default function BusinessDetailPage() {
     resubmitError,
     goToEdit,
     goToReviews,
+    focusBookingId,
   } = useBusinessDetail();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [blockedBannerDismissed, setBlockedBannerDismissed] = useState(false);
@@ -523,7 +524,7 @@ export default function BusinessDetailPage() {
         (isStore ? (
           <OrdersManager providerId={business.id} />
         ) : (
-          <BusinessBookings providerId={business.id} />
+          <BusinessBookings providerId={business.id} focusBookingId={focusBookingId} />
         ))}
 
       {/* Photos — cover, drag & drop upload, reorderable gallery (max 12). */}

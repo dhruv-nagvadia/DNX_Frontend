@@ -199,6 +199,8 @@ export function useDashboard() {
     lowStock,
     ...derived,
     goToBusiness: (id: string) => navigate(`/businesses/${id}`),
+    goToBooking: (businessId: string, bookingId: string) =>
+      navigate(`/businesses/${businessId}`, { state: { tab: 'bookings', bookingId } }),
     goToBusinessOrders: (id: string) => navigate(`/businesses/${id}`, { state: { tab: 'bookings' } }),
     goToBusinessProducts: (id: string) =>
       navigate(`/businesses/${id}`, { state: { tab: 'products' } }),

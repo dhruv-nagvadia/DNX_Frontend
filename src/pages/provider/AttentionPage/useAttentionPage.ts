@@ -44,6 +44,7 @@ export function useAttentionPage() {
     isLoading,
     attention,
     currency: bookings[0]?.currency ?? 'INR',
-    goToBusiness: (id: string) => navigate(`/businesses/${id}`),
+    goToBooking: (businessId: string, bookingId: string) =>
+      navigate(`/businesses/${businessId}`, { state: { tab: 'bookings', bookingId } }),
   };
 }

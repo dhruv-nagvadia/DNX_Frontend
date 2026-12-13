@@ -185,6 +185,7 @@ export default function DashboardPage() {
     currency,
     lowStock,
     goToBusiness,
+    goToBooking,
     goToBusinessTab,
     goToBusinessEdit,
     goToBusinessOrders,
@@ -463,7 +464,7 @@ export default function DashboardPage() {
                           key={item.booking.id}
                           item={item}
                           currency={currency}
-                          onOpen={() => goToBusiness(item.booking.provider.id)}
+                          onOpen={() => goToBooking(item.booking.provider.id, item.booking.id)}
                         />
                       ))}
                     </tbody>

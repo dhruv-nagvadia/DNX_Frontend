@@ -8,7 +8,9 @@ export type NotificationType =
   // Sent by the backend scheduler — "your appointment is in 24 h / 1 h".
   | 'BOOKING_REMINDER'
   // A customer's personal reminder is due (customer app only).
-  | 'REMINDER_DUE';
+  | 'REMINDER_DUE'
+  // DNX approved a provider's new business, or sent it back with changes to make (provider).
+  | 'BUSINESS_REVIEWED';
 
 export interface AppNotification {
   id: string;

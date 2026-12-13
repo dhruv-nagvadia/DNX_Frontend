@@ -36,16 +36,23 @@ export function useBusinessesPage() {
   const counts = useMemo(
     () => ({
       total: businesses.length,
-      verified: businesses.filter((b) => b.isVerified && !b.isBlocked).length,
-      pending: businesses.filter((b) => !b.isVerified && !b.isBlocked).length,
-      // Restricted by the platform: blocked, or Cash on Delivery turned off.
-      attention: businesses.filter((b) => b.isBlocked || b.codDisabledByAdmin).length,
+      verified: businesses.filter((b) => b.approvalStatus === 'APPROVED' && !b.isBlocked).length,
+      pending: businesses.filter((b) => b.approvalStatus === 'PENDING' && !b.isBlocked).length,
+      // Needs the owner's attention: blocked, Cash on Delivery turned off, or sent back by DNX.
+      attention: businesses.filter(
+        (b) => b.isBlocked || b.codDisabledByAdmin || b.approvalStatus === 'REJECTED',
+      ).length,
     }),
     [businesses],
   );
 
   const addBusiness = useCallback(() => navigate('/businesses/new'), [navigate]);
   const openBusiness = useCallback((id: string) => navigate(`/businesses/${id}`), [navigate]);
+  /** Opens a business on a specific tab (the detail page reads the tab from the navigation state). */
+  const openBusinessTab = useCallback(
+    (id: string, tab: string) => navigate(`/businesses/${id}`, { state: { tab } }),
+    [navigate],
+  );
   const editBusiness = useCallback((id: string) => navigate(`/businesses/${id}/edit`), [navigate]);
 
   const logout = useCallback(() => {
@@ -67,6 +74,7 @@ export function useBusinessesPage() {
     isLoading,
     addBusiness,
     openBusiness,
+    openBusinessTab,
     editBusiness,
     logout,
   };

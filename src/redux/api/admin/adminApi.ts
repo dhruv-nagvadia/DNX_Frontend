@@ -11,6 +11,7 @@ import {
   AdminProviderDetail,
   AdminProviderSummary,
   AdminLoginRequest,
+  AdminPendingBusiness,
   CreatePenaltyInput,
   FinanceBalance,
   FinanceBreakdownRow,
@@ -185,6 +186,29 @@ export const adminApi = createApi({
       invalidatesTags: ['AdminProviders'],
     }),
 
+    // ── Business approval: new businesses stay hidden from customers until approved ──
+    getPendingBusinesses: builder.query<AdminPendingBusiness[], void>({
+      query: () => ({ endpoint: endpoints.adminPendingBusinesses, method: 'get' }),
+      transformResponse: (res: ApiEnvelope<AdminPendingBusiness[]>) => res.data,
+      providesTags: ['AdminProviders'],
+    }),
+
+    approveBusiness: builder.mutation<{ id: string }, string>({
+      query: (businessId) => ({ endpoint: endpoints.adminBusinessApprove(businessId), method: 'post' }),
+      transformResponse: (res: ApiEnvelope<{ id: string }>) => res.data,
+      invalidatesTags: ['AdminProviders'],
+    }),
+
+    rejectBusiness: builder.mutation<{ id: string }, { businessId: string; reason: string }>({
+      query: ({ businessId, reason }) => ({
+        endpoint: endpoints.adminBusinessReject(businessId),
+        method: 'post',
+        data: { reason },
+      }),
+      transformResponse: (res: ApiEnvelope<{ id: string }>) => res.data,
+      invalidatesTags: ['AdminProviders'],
+    }),
+
     blockBusiness: builder.mutation<{ id: string }, { businessId: string; reason?: string }>({
       query: ({ businessId, reason }) => ({
         endpoint: endpoints.adminBusinessBlock(businessId),
@@ -341,6 +365,9 @@ export const {
   useGetAdminProviderDetailQuery,
   useBlockProviderAccountMutation,
   useUnblockProviderAccountMutation,
+  useGetPendingBusinessesQuery,
+  useApproveBusinessMutation,
+  useRejectBusinessMutation,
   useBlockBusinessMutation,
   useUnblockBusinessMutation,
   useDisableBusinessCodMutation,

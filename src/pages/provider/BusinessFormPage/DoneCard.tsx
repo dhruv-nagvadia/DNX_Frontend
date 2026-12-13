@@ -2,7 +2,7 @@ import { ChevronRight, Clock, Command, Image as ImageIcon, Package } from 'lucid
 import { useNavigate } from 'react-router-dom';
 
 import { BusinessHours } from '@/components/BusinessHours';
-import { Pill } from '@/components/Pill';
+import { ApprovalPill } from '@/components/ApprovalPill';
 import { useGetMyBusinessQuery } from '@/redux/api/provider/providerApi';
 import type { Provider } from '@/redux/api/provider/types';
 
@@ -106,15 +106,17 @@ export function DoneCard({ business: created, photoUploadFailed }: DoneCardProps
         </span>
       </div>
 
-      <h2 className={styles.doneTitle}>{business.businessName} is live!</h2>
-      {business.isVerified ? (
-        <Pill tone="green" className={styles.doneStatus}>
-          Verified
-        </Pill>
-      ) : (
-        <Pill tone="orange" className={styles.doneStatus}>
-          Verification pending
-        </Pill>
+      <h2 className={styles.doneTitle}>
+        {business.approvalStatus === 'APPROVED'
+          ? `${business.businessName} is live!`
+          : `${business.businessName} is submitted!`}
+      </h2>
+      <ApprovalPill status={business.approvalStatus} className={styles.doneStatus} />
+      {business.approvalStatus !== 'APPROVED' && (
+        <p className={styles.doneLead}>
+          DNX reviews every new business before customers can see it. We&apos;ll notify you as soon as
+          it&apos;s approved. Meanwhile, finish the steps below so it&apos;s ready to go.
+        </p>
       )}
 
       {photoUploadFailed && (

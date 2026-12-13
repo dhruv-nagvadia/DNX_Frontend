@@ -5,7 +5,7 @@ import { useRegisterMutation } from '@/redux/api/auth/authApi';
 import { useAppDispatch } from '@/redux/hooks';
 import { resetAllApiCaches } from '@/redux/resetApiCaches';
 import { setCurrentUser } from '@/redux/slices/userSlice';
-import { apiErrorMessage } from '@/utils/apiError';
+import { apiErrorMessage, retryOnce } from '@/utils/apiError';
 import { tokenStorage } from '@/utils/tokenStorage';
 
 import { RegisterErrors, RegisterForm } from './types';
@@ -69,13 +69,16 @@ export function useRegisterPage() {
       if (Object.keys(validationErrors).length > 0) return;
 
       try {
-        const result = await registerProvider({
+        const payload = {
           fullName: form.fullName.trim(),
           email: form.email.trim(),
           phone: form.phone.trim(),
           password: form.password,
-          role: 'PROVIDER',
-        }).unwrap();
+          role: 'PROVIDER' as const,
+        };
+        // If the first try times out after the server already created the account, the retry is
+        // signed straight in by the backend (same password) instead of failing with "already exists".
+        const result = await retryOnce(() => registerProvider(payload).unwrap());
 
         // A fresh signup is an intentional session — keep them signed in.
         tokenStorage.save(
@@ -113,7 +116,7 @@ export function useRegisterPage() {
           );
           return;
         }
-        setServerError('Something went wrong while creating your account. Please try again.');
+        setServerError(apiErrorMessage(err, 'Something went wrong while creating your account. Please try again.'));
       }
     },
     [form, registerProvider, dispatch, navigate],

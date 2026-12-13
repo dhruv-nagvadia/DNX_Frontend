@@ -13,6 +13,7 @@ import { clearCurrentUser, setCurrentUser } from '@/redux/slices/userSlice';
 import { applyTheme, themeStorage } from '@/utils/theme';
 import { tokenStorage } from '@/utils/tokenStorage';
 import { apiErrorMessage } from '@/utils/apiError';
+import { shrinkImage } from '@/utils/shrinkImage';
 
 export type AccountField = 'fullName' | 'email' | 'phone';
 export type AppearanceMode = 'light' | 'dark';
@@ -132,7 +133,7 @@ export function useProfilePage() {
     setPhotoError(null);
     try {
       const fd = new FormData();
-      fd.append('image', file);
+      fd.append('image', await shrinkImage(file));
       const { url } = await uploadImage(fd).unwrap();
       const updated = await updateMe({ avatarUrl: url }).unwrap();
       dispatch(setCurrentUser(updated));

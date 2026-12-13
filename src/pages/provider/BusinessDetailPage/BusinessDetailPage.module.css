@@ -685,6 +685,22 @@
   font-weight: 700;
   cursor: pointer;
 }
+.bannerCtaSquare {
+  border-radius: 8px;
+}
+.bannerError .bannerCta {
+  background: var(--m-banner-error-fg);
+}
+.bannerCta:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.bannerInlineError {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+  color: var(--m-banner-error-fg);
+}
 .tabDot {
   width: 8px;
   height: 8px;

@@ -11,19 +11,22 @@ import {
 } from './types';
 import { ApiEnvelope } from '../types';
 
+/** Sign-up and sign-in can land on a sleeping hosted server; give them longer than the 20s default. */
+const AUTH_TIMEOUT_MS = 60_000;
+
 export const authApi = createApi({
   reducerPath: 'authApi',
   baseQuery: axiosBaseQuery(),
   tagTypes: ['Me'],
   endpoints: (builder) => ({
     login: builder.mutation<AuthData, LoginRequest>({
-      query: (data) => ({ endpoint: endpoints.login, method: 'post', data }),
+      query: (data) => ({ endpoint: endpoints.login, method: 'post', data, timeout: AUTH_TIMEOUT_MS }),
       transformResponse: (res: ApiEnvelope<AuthData>) => res.data,
       invalidatesTags: ['Me'],
     }),
 
     register: builder.mutation<AuthData, RegisterRequest>({
-      query: (data) => ({ endpoint: endpoints.register, method: 'post', data }),
+      query: (data) => ({ endpoint: endpoints.register, method: 'post', data, timeout: AUTH_TIMEOUT_MS }),
       transformResponse: (res: ApiEnvelope<AuthData>) => res.data,
       invalidatesTags: ['Me'],
     }),

@@ -332,8 +332,13 @@ export function AdminProviderDetail({ userId }: { userId: string }) {
                         !b.codEnabled && <Pill tone="grey">COD off (by owner)</Pill>
                       )}
                       {!b.isActive && <Pill tone="grey">Inactive</Pill>}
+                      {b.approvalStatus === 'PENDING' && <Pill tone="yellow">Waiting for approval</Pill>}
+                      {b.approvalStatus === 'REJECTED' && <Pill tone="red">Sent back to owner</Pill>}
                     </div>
                   </div>
+                  {b.approvalStatus === 'REJECTED' && b.rejectionReason && (
+                    <AlertBanner tone="warning">Sent back: {b.rejectionReason}</AlertBanner>
+                  )}
 
                   {b.isBlocked && b.blockedReason && (
                     <AlertBanner tone="error">Blocked: {b.blockedReason}</AlertBanner>

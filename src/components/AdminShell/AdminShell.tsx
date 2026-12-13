@@ -49,7 +49,7 @@ const NAV = [
  * AppShell's CSS module), with admin nav items and copy.
  */
 export function AdminShell({ children }: AdminShellProps) {
-  const { user, logout } = useAdminShell();
+  const { user, logout, pendingBusinesses } = useAdminShell();
   const { theme, toggleTheme } = useTheme();
   const { collapsed, toggleCollapsed } = useSidebarCollapsed();
   const name = user?.fullName ?? 'Admin';
@@ -67,21 +67,30 @@ export function AdminShell({ children }: AdminShellProps) {
         </Link>
 
         <nav className={styles.nav} aria-label="Main">
-          {NAV.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-              }
-              title={collapsed ? label : undefined}
-              aria-label={collapsed ? label : undefined}
-              data-tooltip={label}
-            >
-              <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span className={styles.navLabel}>{label}</span>
-            </NavLink>
-          ))}
+          {NAV.map(({ to, label, icon: Icon }) => {
+            const badge = to === '/admin/providers' ? pendingBusinesses : 0;
+            return (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+                }
+                title={collapsed ? label : undefined}
+                aria-label={badge > 0 ? `${label}, ${badge} waiting for approval` : collapsed ? label : undefined}
+                data-tooltip={label}
+              >
+                <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                <span className={styles.navLabel}>{label}</span>
+                {badge > 0 && (
+                  <span className={styles.navBadge} aria-hidden="true">
+                    <span className={styles.navBadgeText}>{badge > 99 ? '99+' : badge} to review</span>
+                    <span className={styles.navBadgeDot}>{badge > 9 ? '9+' : badge}</span>
+                  </span>
+                )}
+              </NavLink>
+            );
+          })}
         </nav>
 
         <div className={styles.account}>

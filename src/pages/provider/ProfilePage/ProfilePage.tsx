@@ -8,7 +8,6 @@ import {
   Camera,
   CheckCircle2,
   ChevronRight,
-  Clock,
   Command,
   FileText,
   HelpCircle,
@@ -26,6 +25,7 @@ import {
 } from 'lucide-react';
 
 import { AppShell } from '@/components/AppShell';
+import { ApprovalPill } from '@/components/ApprovalPill';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { NotificationBell } from '@/components/NotificationBell';
 import { ProfileMenu } from '@/components/ProfileMenu';
@@ -76,20 +76,7 @@ function StatusPill({ b }: { b: Provider }) {
       </Pill>
     );
   }
-  if (b.isVerified) {
-    return (
-      <Pill tone="green" className={styles.statusPill}>
-        <CheckCircle2 size={15} aria-hidden="true" />
-        Verified
-      </Pill>
-    );
-  }
-  return (
-    <Pill tone="orange" className={styles.statusPill}>
-      <Clock size={15} aria-hidden="true" />
-      Pending
-    </Pill>
-  );
+  return <ApprovalPill status={b.approvalStatus} className={styles.statusPill} />;
 }
 
 /** A tappable settings row: icon, title + grey hint, chevron. */

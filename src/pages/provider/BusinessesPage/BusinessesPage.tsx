@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Ban,
   BadgeCheck,
-  Check,
   CheckCircle2,
   ChevronDown,
   Clock,
@@ -18,11 +17,13 @@ import {
 } from 'lucide-react';
 
 import { AppShell } from '@/components/AppShell';
+import { ApprovalPill } from '@/components/ApprovalPill';
 import { profileProgress } from '@/components/BusinessChecklist';
 import { Button } from '@/components/Button';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { EmptyState } from '@/components/EmptyState';
 import { NotificationBell } from '@/components/NotificationBell';
+import { useColumnCount } from '@/hooks/useColumnCount';
 import { ProfileMenu } from '@/components/ProfileMenu';
 import { Pill } from '@/components/Pill';
 import { Skeleton } from '@/components/Skeleton';
@@ -68,10 +69,13 @@ function BusinessCard({
   biz,
   onOpen,
   onEdit,
+  onAddItem,
 }: {
   biz: Provider;
   onOpen: () => void;
   onEdit: () => void;
+  /** Opens this business on the tab where its first service (or product) is added. */
+  onAddItem: () => void;
 }) {
   const isStore = biz.type === 'STORE';
   const itemCount = isStore ? (biz.products?.length ?? 0) : biz.services.length;
@@ -160,19 +164,42 @@ function BusinessCard({
                 Add business hours — shows as closed until then
               </p>
             )}
-            {pending > 0 && (
-              <div className={styles.progress}>
-                <div className={styles.progressHead}>
-                  <span>
-                    {pending} {pending === 1 ? 'step' : 'steps'} left to finish your profile
+            {pending > 0 &&
+              (itemCount === 0 ? (
+                // Nothing to book yet: the progress block itself is the way in to add the first one.
+                <button
+                  type="button"
+                  className={`${styles.progress} ${styles.progressLink}`}
+                  onClick={onAddItem}
+                  aria-label={`Profile ${pct}% complete. Add your first ${itemLabel}`}
+                >
+                  <div className={styles.progressHead}>
+                    <span>
+                      {pending} {pending === 1 ? 'step' : 'steps'} left to finish your profile
+                    </span>
+                    <span>{pct}%</span>
+                  </div>
+                  <div className={styles.progressTrack}>
+                    <div className={styles.progressFill} style={{ width: `${pct}%` }} />
+                  </div>
+                  <span className={styles.progressCta}>
+                    Add your first {itemLabel}
+                    <ArrowRight size={13} aria-hidden="true" />
                   </span>
-                  <span>{pct}%</span>
+                </button>
+              ) : (
+                <div className={styles.progress}>
+                  <div className={styles.progressHead}>
+                    <span>
+                      {pending} {pending === 1 ? 'step' : 'steps'} left to finish your profile
+                    </span>
+                    <span>{pct}%</span>
+                  </div>
+                  <div className={styles.progressTrack}>
+                    <div className={styles.progressFill} style={{ width: `${pct}%` }} />
+                  </div>
                 </div>
-                <div className={styles.progressTrack}>
-                  <div className={styles.progressFill} style={{ width: `${pct}%` }} />
-                </div>
-              </div>
-            )}
+              ))}
           </>
         )}
       </div>
@@ -183,16 +210,8 @@ function BusinessCard({
             <Ban size={15} aria-hidden="true" />
             Blocked
           </Pill>
-        ) : biz.isVerified ? (
-          <Pill tone="green">
-            <Check size={15} aria-hidden="true" />
-            Verified
-          </Pill>
         ) : (
-          <Pill tone="orange">
-            <Clock size={15} aria-hidden="true" />
-            Pending
-          </Pill>
+          <ApprovalPill status={biz.approvalStatus} />
         )}
         <button type="button" className={styles.manage} onClick={onOpen}>
           Manage
@@ -216,8 +235,30 @@ export default function BusinessesPage() {
     isLoading,
     addBusiness,
     openBusiness,
+    openBusinessTab,
     editBusiness,
   } = useBusinessesPage();
+
+  const columnCount = useColumnCount();
+  const cards = [
+    ...visible.map((biz) => (
+      <BusinessCard
+        key={biz.id}
+        biz={biz}
+        onOpen={() => openBusiness(biz.id)}
+        onEdit={() => editBusiness(biz.id)}
+        onAddItem={() => openBusinessTab(biz.id, biz.type === 'STORE' ? 'products' : 'services')}
+      />
+    )),
+    <button key="add-business" type="button" className={styles.addCard} onClick={addBusiness}>
+      <Store size={32} strokeWidth={1.6} aria-hidden="true" className={styles.addCardIcon} />
+      <span className={styles.addCardTitle}>
+        <Plus size={18} aria-hidden="true" />
+        Add a new business
+      </span>
+      <span className={styles.addCardSub}>Set up in a couple of minutes</span>
+    </button>,
+  ];
 
   return (
     <AppShell>
@@ -294,13 +335,13 @@ export default function BusinessesPage() {
             <SummaryTile
               tone="mint"
               icon={<CheckCircle2 size={20} />}
-              label="Verified"
+              label="Approved"
               value={counts.verified}
             />
             <SummaryTile
               tone="peach"
               icon={<Clock size={20} />}
-              label="Pending Verification"
+              label="Waiting for Review"
               value={counts.pending}
             />
             <SummaryTile
@@ -315,28 +356,14 @@ export default function BusinessesPage() {
             <p className={styles.noMatch}>No businesses match your search.</p>
           )}
 
-          <div className={styles.grid}>
-            {visible.map((biz) => (
-              <BusinessCard
-                key={biz.id}
-                biz={biz}
-                onOpen={() => openBusiness(biz.id)}
-                onEdit={() => editBusiness(biz.id)}
-              />
+          {/* Cards are dealt out left to right into columns, and each column stacks its cards with no gap,
+              so a short card never leaves empty space under it: the next business slides up beneath it. */}
+          <div className={styles.masonry}>
+            {Array.from({ length: columnCount }, (_, col) => (
+              <div key={col} className={styles.masonryColumn}>
+                {cards.filter((_, i) => i % columnCount === col)}
+              </div>
             ))}
-            <button type="button" className={styles.addCard} onClick={addBusiness}>
-              <Store
-                size={32}
-                strokeWidth={1.6}
-                aria-hidden="true"
-                className={styles.addCardIcon}
-              />
-              <span className={styles.addCardTitle}>
-                <Plus size={18} aria-hidden="true" />
-                Add a new business
-              </span>
-              <span className={styles.addCardSub}>Set up in a couple of minutes</span>
-            </button>
           </div>
         </>
       )}

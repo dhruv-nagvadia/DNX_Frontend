@@ -131,6 +131,9 @@ export interface DateHourInput {
   closeTime: string;
 }
 
+/** DNX's review of a business: PENDING (new), APPROVED (visible to customers) or REJECTED (sent back with a reason). */
+export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
 export interface Provider {
   id: string;
   businessName: string;
@@ -148,6 +151,10 @@ export interface Provider {
   ratingAvg: number;
   ratingCount: number;
   isVerified: boolean;
+  /** DNX's review: customers only see a business once it's APPROVED. */
+  approvalStatus: ApprovalStatus;
+  /** Why DNX sent it back (REJECTED only). */
+  rejectionReason?: string | null;
   depositPercent?: number;
   // Accepts Cash on Delivery at all — a product's own codEnabled can only
   // narrow this further, never override it back on.

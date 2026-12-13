@@ -11,6 +11,7 @@ import { measureUnits, splitAmount, toBase } from '@/utils/units';
 import { isRasterImage, IMAGE_REJECT_MSG } from '@/utils/imageValidation';
 import { ProductForm } from './types';
 import { useConfirm } from '@/components/ConfirmDialog';
+import { shrinkImage } from '@/utils/shrinkImage';
 
 const EMPTY: ProductForm = {
   name: '',
@@ -140,7 +141,7 @@ export function useProductsManager(
       }
       setError(null);
       const fd = new FormData();
-      fd.append('image', file);
+      fd.append('image', await shrinkImage(file));
       try {
         const { url } = await uploadImage(fd).unwrap();
         setForm((prev) => ({ ...prev, imageUrl: url }));

@@ -15,6 +15,8 @@ export type NotificationKind = 'booking' | 'order' | 'review' | 'payment' | 'sto
  */
 export function kindOf(type: string): NotificationKind {
   const t = type.toUpperCase();
+  // "Your business was approved / needs changes" — not a customer review, despite the name.
+  if (t.startsWith('BUSINESS')) return 'other';
   if (t.includes('STOCK')) return 'stock';
   if (t.includes('BOOKING')) return 'booking';
   if (t.includes('ORDER')) return 'order';
@@ -103,6 +105,7 @@ export function targetOf(
       state: { section: 'bookings', ...(n.entityId ? { bookingId: n.entityId } : {}) },
     };
   }
+  if (n.type === 'BUSINESS_REVIEWED') return { to: '/businesses' };
   const kind = kindOf(n.type);
   if (kind === 'review') return { to: '/reviews' };
   if (kind === 'payment') return { to: '/earnings' };

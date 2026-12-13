@@ -18,6 +18,7 @@ import {
   Package,
   Pencil,
   Phone,
+  RotateCcw,
   Scissors,
   Star,
   Tag,
@@ -28,6 +29,7 @@ import {
 import { AppShell } from '@/components/AppShell';
 import shellStyles from '@/components/AppShell/AppShell.module.css';
 import { BusinessBookings } from '@/components/BusinessBookings';
+import { profileProgress } from '@/components/BusinessChecklist';
 import { BusinessCalendar } from '@/components/BusinessCalendar';
 import { BusinessPhotos } from '@/components/BusinessPhotos';
 import { BusinessHours } from '@/components/BusinessHours';
@@ -73,6 +75,9 @@ export default function BusinessDetailPage() {
     removeImage,
     reorderImages,
     remove,
+    resubmit,
+    resubmitting,
+    resubmitError,
     goToEdit,
     goToReviews,
   } = useBusinessDetail();
@@ -125,6 +130,11 @@ export default function BusinessDetailPage() {
   const isStore = business.type === 'STORE';
   // No open day yet → customers see "closed" on every day and can't book. Nudge the owner.
   const hoursMissing = !business.businessHours.some((h) => h.isOpen);
+  // Nothing to book or order yet — the profile can't be complete, and customers have nothing to pick.
+  const catalogMissing = isStore ? (business.products?.length ?? 0) === 0 : business.services.length === 0;
+  const catalogTab: BusinessTab = isStore ? 'products' : 'services';
+  const catalogNoun = isStore ? 'product' : 'service';
+  const { pct: profilePct } = profileProgress(business);
 
   // A store manages products & pickup orders (no time slots); a service manages
   // bookable services with hours/calendar.
@@ -250,8 +260,11 @@ export default function BusinessDetailPage() {
               <Tag size={15} aria-hidden="true" />
               {business.subcategory?.name ?? business.category.name}
             </span>
-            {!business.isVerified && (
-              <span className={styles.headerPending}>Verification pending</span>
+            {business.approvalStatus === 'PENDING' && (
+              <span className={styles.headerPending}>Waiting for review</span>
+            )}
+            {business.approvalStatus === 'REJECTED' && (
+              <span className={styles.headerPending}>Needs changes</span>
             )}
           </span>
         </div>
@@ -280,6 +293,40 @@ export default function BusinessDetailPage() {
   return (
     <AppShell header={detailHeader}>
       {bizHero}
+
+      {/* DNX reviews every new business before customers can see it. */}
+      {business.approvalStatus === 'PENDING' && (
+        <div className={`${styles.banner} ${styles.bannerWarning}`} role="status">
+          <Clock size={18} className={styles.bannerIcon} aria-hidden="true" />
+          <p className={styles.bannerText}>
+            <strong>Waiting for DNX to review this business.</strong>
+            Customers can't see it until it's approved. Meanwhile, finish setting it up with your
+            hours, services and photos. We'll notify you as soon as it's reviewed.
+          </p>
+        </div>
+      )}
+      {business.approvalStatus === 'REJECTED' && (
+        <div className={`${styles.banner} ${styles.bannerError}`} role="alert">
+          <RotateCcw size={18} className={styles.bannerIcon} aria-hidden="true" />
+          <p className={styles.bannerText}>
+            <strong>DNX sent this business back.</strong>
+            {business.rejectionReason
+              ? `${business.rejectionReason.trim().replace(/[.!?]+$/, '')}. `
+              : ''}
+            Fix this, then send it for review again. It stays hidden from customers until it's
+            approved.
+            {resubmitError && <span className={styles.bannerInlineError}> {resubmitError}</span>}
+          </p>
+          <button
+            type="button"
+            className={styles.bannerCta}
+            onClick={() => void resubmit()}
+            disabled={resubmitting}
+          >
+            {resubmitting ? 'Sending…' : 'Resubmit for review'}
+          </button>
+        </div>
+      )}
 
       {/* Restrictions DNX has put on this business — the owner should always see why. */}
       {business.isBlocked && !blockedBannerDismissed && (
@@ -337,6 +384,28 @@ export default function BusinessDetailPage() {
         </div>
       )}
 
+      {/* No service (or product) yet — say how complete the profile is and take them to where they add one. */}
+      {catalogMissing && activeTab !== catalogTab && (
+        <div className={`${styles.banner} ${styles.bannerWarning}`} role="alert">
+          {isStore ? (
+            <Box size={18} className={styles.bannerIcon} aria-hidden="true" />
+          ) : (
+            <Scissors size={18} className={styles.bannerIcon} aria-hidden="true" />
+          )}
+          <p className={styles.bannerText}>
+            <strong>Your profile is {profilePct}% complete.</strong>
+            Add your first {catalogNoun}. Customers can't {isStore ? 'order' : 'book'} anything until you do.
+          </p>
+          <button
+            type="button"
+            className={`${styles.bannerCta} ${styles.bannerCtaSquare}`}
+            onClick={() => setActiveTab(catalogTab)}
+          >
+            Add {catalogNoun}
+          </button>
+        </div>
+      )}
+
       {/* Section tabs — icon + label, blue underline on the active one. */}
       <div className={styles.tabs} role="tablist">
         {sections.map((tab) => (
@@ -352,6 +421,9 @@ export default function BusinessDetailPage() {
             {tab.label}
             {tab.id === 'hours' && hoursMissing && (
               <span className={styles.tabDot} role="img" aria-label="Hours not set" />
+            )}
+            {tab.id === catalogTab && catalogMissing && (
+              <span className={styles.tabDot} role="img" aria-label={`No ${catalogNoun} added yet`} />
             )}
           </button>
         ))}

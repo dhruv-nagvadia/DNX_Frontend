@@ -23,6 +23,27 @@ export function apiErrorStatus(err: unknown): number | undefined {
   return typeof status === 'number' ? status : undefined;
 }
 
+/** True when a call may have reached the server even though no usable answer came back (no response, timeout, 5xx). */
+export function isTransientApiError(err: unknown): boolean {
+  const status = apiErrorStatus(err);
+  return status === undefined || status >= 500;
+}
+
+/**
+ * Runs `attempt`, and once more after a short pause if it failed in a way that may have reached the
+ * server (no response, timeout, 5xx). Only for calls that are safe to repeat — sign-up is, because the
+ * backend signs a just-created account in again when the same password is sent.
+ */
+export async function retryOnce<T>(attempt: () => Promise<T>, delayMs = 2000): Promise<T> {
+  try {
+    return await attempt();
+  } catch (err) {
+    if (!isTransientApiError(err)) throw err;
+    await new Promise<void>((resolve) => setTimeout(resolve, delayMs));
+    return attempt();
+  }
+}
+
 /** First human-readable line out of the backend's `details` (zod field errors). */
 function firstDetail(details: unknown): string | null {
   if (typeof details === 'string') return details;

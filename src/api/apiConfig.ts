@@ -95,6 +95,8 @@ export interface AxiosBaseQueryArgs {
   data?: AxiosRequestConfig['data'];
   params?: AxiosRequestConfig['params'];
   headers?: AxiosRequestConfig['headers'];
+  /** Overrides the instance default (ms) for one slow-but-legitimate call, e.g. sign-up on a waking server. */
+  timeout?: number;
 }
 
 /**
@@ -104,9 +106,9 @@ export interface AxiosBaseQueryArgs {
  */
 export const axiosBaseQuery =
   (): BaseQueryFn<AxiosBaseQueryArgs, unknown, { status?: number; data?: unknown }> =>
-  async ({ endpoint, method = 'get', data, params, headers }) => {
+  async ({ endpoint, method = 'get', data, params, headers, timeout }) => {
     try {
-      const result = await networkCall({ url: endpoint, method, data, params, headers });
+      const result = await networkCall({ url: endpoint, method, data, params, headers, timeout });
       return { data: result.data };
     } catch (axiosError) {
       const err = axiosError as AxiosError;

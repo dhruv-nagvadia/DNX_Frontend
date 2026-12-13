@@ -392,6 +392,7 @@ export interface AdminProviderSummary {
   businessCount: number;
   blockedBusinessCount: number;
   codDisabledCount: number;
+  pendingBusinessCount: number;
 }
 
 export interface AdminProviderBusiness {
@@ -400,6 +401,9 @@ export interface AdminProviderBusiness {
   type: 'SERVICE' | 'STORE';
   city: string | null;
   isActive: boolean;
+  /** DNX's review: only APPROVED businesses are visible to customers. */
+  approvalStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+  rejectionReason: string | null;
   isBlocked: boolean;
   blockedReason: string | null;
   blockedAt: string | null;
@@ -412,6 +416,27 @@ export interface AdminProviderBusiness {
   /** Work still open — what a block would leave in limbo. */
   openBookings: number;
   openOrders: number;
+}
+
+/** A new business waiting for an admin's decision. */
+export interface AdminPendingBusiness {
+  id: string;
+  businessName: string;
+  type: 'SERVICE' | 'STORE';
+  description: string | null;
+  phone: string | null;
+  addressLine: string | null;
+  city: string | null;
+  state: string | null;
+  postalCode: string | null;
+  images: string[];
+  createdAt: string;
+  category: { name: string } | null;
+  subcategory: { name: string } | null;
+  user: { id: string; fullName: string; email: string; phone: string | null };
+  serviceCount: number;
+  /** At least one open day — without it customers would see the business as closed. */
+  hoursSet: boolean;
 }
 
 export interface AdminProviderDetail {

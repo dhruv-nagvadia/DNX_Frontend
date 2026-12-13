@@ -213,6 +213,13 @@ export const providerApi = createApi({
       invalidatesTags: (_r, _e, { id }) => [{ type: 'MyBusiness', id }, 'MyBusinesses'],
     }),
 
+    // After a rejection: send the business back to DNX for another review.
+    resubmitBusiness: builder.mutation<Provider, string>({
+      query: (id) => ({ endpoint: endpoints.myProviderResubmit(id), method: 'post' }),
+      transformResponse: (res: ApiEnvelope<Provider>) => res.data,
+      invalidatesTags: (_r, _e, id) => [{ type: 'MyBusiness', id }, 'MyBusinesses'],
+    }),
+
     // Permanently delete an owned business (and all its bookings/reviews/etc).
     deleteBusiness: builder.mutation<{ id: string }, string>({
       query: (id) => ({ endpoint: endpoints.myProviderById(id), method: 'delete' }),
@@ -481,6 +488,7 @@ export const {
   useGetBusinessReviewsQuery,
   useReplyToReviewMutation,
   useUpdateBusinessMutation,
+  useResubmitBusinessMutation,
   useDeleteBusinessMutation,
   useSetBusinessImagesMutation,
   useUploadImageMutation,

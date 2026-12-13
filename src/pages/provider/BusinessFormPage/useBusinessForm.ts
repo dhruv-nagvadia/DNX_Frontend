@@ -14,6 +14,7 @@ import { lookupPincode, reverseGeocode } from '@/utils/geoLookup';
 import type { Provider } from '@/redux/api/provider/types';
 import { BusinessForm, BusinessFormErrors, BusinessStepId, PickedImage } from './types';
 import { STEP_FIELDS, validateBusiness } from './validation';
+import { shrinkImage } from '@/utils/shrinkImage';
 
 const PIN_RE = /^\d{6}$/;
 
@@ -370,7 +371,8 @@ export function useBusinessForm() {
           let uploadFailed = false;
           for (let i = 0; i < images.length; i += UPLOAD_BATCH) {
             const fd = new FormData();
-            images.slice(i, i + UPLOAD_BATCH).forEach((img) => fd.append('images', img.file));
+            const batch = await Promise.all(images.slice(i, i + UPLOAD_BATCH).map((img) => shrinkImage(img.file)));
+            batch.forEach((file) => fd.append('images', file));
             try {
               await uploadImages({ id: business.id, formData: fd }).unwrap();
             } catch {

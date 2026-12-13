@@ -4,11 +4,14 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   useDeleteBusinessMutation,
   useGetMyBusinessQuery,
+  useResubmitBusinessMutation,
   useSetBusinessImagesMutation,
   useUploadBusinessImagesMutation,
 } from '@/redux/api/provider/providerApi';
 import { useConfirm } from '@/components/ConfirmDialog';
+import { apiErrorMessage } from '@/utils/apiError';
 import { isRasterImage, IMAGE_REJECT_MSG } from '@/utils/imageValidation';
+import { shrinkImage } from '@/utils/shrinkImage';
 
 export type BusinessTab =
   | 'overview'
@@ -35,6 +38,8 @@ export function useBusinessDetail() {
   const [uploadImages, { isLoading: uploading }] = useUploadBusinessImagesMutation();
   const [setImages, { isLoading: savingImages }] = useSetBusinessImagesMutation();
   const [deleteBusiness, { isLoading: deleting }] = useDeleteBusinessMutation();
+  const [resubmitBusiness, { isLoading: resubmitting }] = useResubmitBusinessMutation();
+  const [resubmitError, setResubmitError] = useState<string | null>(null);
   // Allow deep-linking to a specific tab (e.g. dashboard → an order opens Orders).
   const initialTab = (location.state as { tab?: BusinessTab } | null)?.tab ?? 'overview';
   const [activeTab, setActiveTab] = useState<BusinessTab>(initialTab);
@@ -76,7 +81,8 @@ export function useBusinessDetail() {
         // The server accepts at most 8 files per request — upload in batches.
         for (let i = 0; i < files.length; i += 8) {
           const fd = new FormData();
-          files.slice(i, i + 8).forEach((file) => fd.append('images', file));
+          const batch = await Promise.all(files.slice(i, i + 8).map(shrinkImage));
+          batch.forEach((file) => fd.append('images', file));
           await uploadImages({ id, formData: fd }).unwrap();
         }
       } catch {
@@ -138,6 +144,17 @@ export function useBusinessDetail() {
     }
   }, [id, deleteBusiness, navigate]);
 
+  /** After a rejection: the owner has fixed what was asked and sends the business back for review. */
+  const resubmit = useCallback(async () => {
+    if (!id) return;
+    setResubmitError(null);
+    try {
+      await resubmitBusiness(id).unwrap();
+    } catch (err) {
+      setResubmitError(apiErrorMessage(err, 'Could not resubmit. Please try again.'));
+    }
+  }, [id, resubmitBusiness]);
+
   return {
     business,
     isLoading,
@@ -153,6 +170,9 @@ export function useBusinessDetail() {
     removeImage,
     reorderImages,
     remove,
+    resubmit,
+    resubmitting,
+    resubmitError,
     goToEdit: () => navigate(`/businesses/${id}/edit`),
     goToReviews: () => navigate(`/businesses/${id}/reviews`),
   };

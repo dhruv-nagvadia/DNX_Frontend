@@ -74,7 +74,7 @@ const NAV_HELP: NavEntry = {
   secondary: true,
 };
 
-/** DNX brand mark — the navy "D" app icon with the growth-chart cue. */
+/** Saral brand mark — the navy "S" app icon with the growth arrow. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <img
@@ -99,7 +99,7 @@ export function AppShell({ children, rail, header }: AppShellProps) {
   const { user, logout } = useAppShell();
   const { theme, toggleTheme } = useTheme();
   const { collapsed, toggleCollapsed } = useSidebarCollapsed();
-  const name = user?.fullName ?? 'DNX';
+  const name = user?.fullName ?? 'Saral';
   const newBookings = useNewBookingCount();
   const [moreOpen, setMoreOpen] = useState(false);
   const [typing, setTyping] = useState(false);
@@ -167,7 +167,7 @@ export function AppShell({ children, rail, header }: AppShellProps) {
         <Link className={styles.brand} to="/dashboard">
           <LogoMark className={styles.logo} />
           <span className={styles.brandText}>
-            <span className={styles.wordmark}>DNX Marketplace</span>
+            <span className={styles.wordmark}>Saral</span>
             <span className={styles.wordmarkSub}>Provider Portal</span>
           </span>
         </Link>

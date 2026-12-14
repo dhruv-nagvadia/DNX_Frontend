@@ -789,7 +789,7 @@ export function ProductsManager({
               settingsTitle="Cash on delivery"
             >
               <p className={ui.hint}>
-                You collect the cash at pickup. DNX&apos;s commission on cash sales is taken off
+                You collect the cash at pickup. Saral&apos;s commission on cash sales is taken off
                 your next payout.
               </p>
             </OptionSection>

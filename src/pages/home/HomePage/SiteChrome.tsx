@@ -76,9 +76,9 @@ export function SiteNav({ sections }: SiteNavProps) {
         Skip to content
       </a>
       <div className={styles.navInner}>
-        <Link className={styles.brand} to="/" aria-label="DNX Marketplace home">
+        <Link className={styles.brand} to="/" aria-label="Saral home">
           <LogoMark className={styles.logo} />
-          <span className={styles.wordmark}>DNX Marketplace</span>
+          <span className={styles.wordmark}>Saral</span>
         </Link>
 
         {sections && sections.length > 0 && (
@@ -122,7 +122,7 @@ export function SiteFooter() {
         <div className={styles.footerBrand}>
           <span className={styles.footerLogoRow}>
             <LogoMark className={styles.logo} />
-            <span className={styles.wordmarkFooter}>DNX Marketplace</span>
+            <span className={styles.wordmarkFooter}>Saral</span>
           </span>
           <p className={styles.footerTag}>
             {/* SERVICES-ONLY: store/order copy disabled for launch — restore the commented original: Book local services and order from nearby stores — all in one place. */}
@@ -138,7 +138,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className={styles.footerBottom}>
-        <p>© {year} DNX Marketplace. All rights reserved.</p>
+        <p>© {year} Saral. All rights reserved.</p>
       </div>
     </footer>
   );

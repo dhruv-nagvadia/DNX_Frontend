@@ -295,12 +295,12 @@ export default function BusinessDetailPage() {
     <AppShell header={detailHeader}>
       {bizHero}
 
-      {/* DNX reviews every new business before customers can see it. */}
+      {/* Saral reviews every new business before customers can see it. */}
       {business.approvalStatus === 'PENDING' && (
         <div className={`${styles.banner} ${styles.bannerWarning}`} role="status">
           <Clock size={18} className={styles.bannerIcon} aria-hidden="true" />
           <p className={styles.bannerText}>
-            <strong>Waiting for DNX to review this business.</strong>
+            <strong>Waiting for Saral to review this business.</strong>
             Customers can't see it until it's approved. Meanwhile, finish setting it up with your
             hours, services and photos. We'll notify you as soon as it's reviewed.
           </p>
@@ -310,7 +310,7 @@ export default function BusinessDetailPage() {
         <div className={`${styles.banner} ${styles.bannerError}`} role="alert">
           <RotateCcw size={18} className={styles.bannerIcon} aria-hidden="true" />
           <p className={styles.bannerText}>
-            <strong>DNX sent this business back.</strong>
+            <strong>Saral sent this business back.</strong>
             {business.rejectionReason
               ? `${business.rejectionReason.trim().replace(/[.!?]+$/, '')}. `
               : ''}
@@ -329,7 +329,7 @@ export default function BusinessDetailPage() {
         </div>
       )}
 
-      {/* Restrictions DNX has put on this business — the owner should always see why. */}
+      {/* Restrictions Saral has put on this business — the owner should always see why. */}
       {business.isBlocked && !blockedBannerDismissed && (
         <div className={`${styles.banner} ${styles.bannerError}`} role="alert">
           <Ban size={18} className={styles.bannerIcon} aria-hidden="true" />

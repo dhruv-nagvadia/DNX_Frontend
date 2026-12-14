@@ -111,12 +111,12 @@ function BalanceCard({ data }: { data: Earnings }) {
       <div className={styles.balanceMain}>
         <h2 className={styles.balanceTitle}>Payout balance</h2>
         <span className={`${styles.balanceChip} ${owesYou ? '' : styles.balanceChipOwe}`}>
-          {b.balanceMinor === 0 ? 'All settled' : owesYou ? 'DNX owes you' : 'You owe DNX'}
+          {b.balanceMinor === 0 ? 'All settled' : owesYou ? 'Saral owes you' : 'You owe Saral'}
         </span>
         <span className={styles.balanceValue}>{formatMoney(Math.abs(b.balanceMinor))}</span>
         <span className={styles.balancePill}>
           <CheckCircle2 size={16} aria-hidden="true" />
-          {owesYou ? 'Next payout: manual by DNX' : 'Settled manually with DNX'}
+          {owesYou ? 'Next payout: manual by Saral' : 'Settled manually with Saral'}
         </span>
       </div>
       <dl className={styles.balanceBreak}>
@@ -125,7 +125,7 @@ function BalanceCard({ data }: { data: Earnings }) {
           <dd>{formatMoney(b.earnedOnlineMinor)}</dd>
         </div>
         <div className={styles.breakRow}>
-          <dt>− DNX commission ({bpsToPercentText(data.defaultCommissionBps)}%)</dt>
+          <dt>− Saral commission ({bpsToPercentText(data.defaultCommissionBps)}%)</dt>
           <dd>{formatMoney(b.earnedCommissionMinor)}</dd>
         </div>
         <div className={styles.breakRow}>
@@ -137,7 +137,7 @@ function BalanceCard({ data }: { data: Earnings }) {
           <dd>{formatMoney(b.paidOutMinor)}</dd>
         </div>
         <div className={styles.breakRow}>
-          <dt>+ You paid DNX</dt>
+          <dt>+ You paid Saral</dt>
           <dd>{formatMoney(b.receivedMinor)}</dd>
         </div>
         <div className={`${styles.breakRow} ${styles.breakTotal}`}>
@@ -227,7 +227,7 @@ function PayoutRow({ p }: { p: EarningsSettlement }) {
           {toYou ? <ArrowDown size={20} /> : <ArrowUp size={20} />}
         </span>
         <span className={styles.payoutText}>
-          <span className={styles.payoutTitle}>{toYou ? 'DNX paid you' : 'You paid DNX'}</span>
+          <span className={styles.payoutTitle}>{toYou ? 'Saral paid you' : 'You paid Saral'}</span>
           <span className={styles.payoutMeta}>{meta.join(' • ')}</span>
         </span>
         <ChevronRight
@@ -320,8 +320,8 @@ export default function EarningsPage() {
     <div className={styles.titleBlock}>
       <h1 className={styles.title}>Earnings</h1>
       <p className={styles.subtitle}>
-        What you take home after DNX&rsquo;s commission and online payment fees, and what&rsquo;s
-        owed between you and DNX.
+        What you take home after Saral&rsquo;s commission and online payment fees, and what&rsquo;s
+        owed between you and Saral.
       </p>
     </div>
   );
@@ -399,7 +399,7 @@ export default function EarningsPage() {
             <Tile
               tone="peach"
               icon={<Percent size={20} strokeWidth={2} />}
-              label="DNX commission"
+              label="Saral commission"
               value={formatMoney(s.commissionMinor)}
               note={
                 commissionShare === null
@@ -459,9 +459,9 @@ export default function EarningsPage() {
             <p className={styles.infoBox}>
               <Info size={18} aria-hidden="true" />
               <span>
-                Online money is held by DNX and paid out to you, minus the payment gateway&rsquo;s
+                Online money is held by Saral and paid out to you, minus the payment gateway&rsquo;s
                 fee and GST on it (about 2.36% — e.g. ₹100 paid online → ₹97.64 to you). Cash you
-                keep, with no fee — DNX&rsquo;s commission on it is taken from your balance.
+                keep, with no fee — Saral&rsquo;s commission on it is taken from your balance.
               </span>
             </p>
           </section>
@@ -542,7 +542,7 @@ export default function EarningsPage() {
               <h2 className={styles.cardTitle}>Payouts &amp; settlements</h2>
             </header>
             {data.payouts.length === 0 ? (
-              <p className={styles.empty}>No payouts yet — DNX settles your balance manually.</p>
+              <p className={styles.empty}>No payouts yet — Saral settles your balance manually.</p>
             ) : (
               <ul className={styles.payoutList}>
                 {payouts.map((p) => (
@@ -641,7 +641,7 @@ export default function EarningsPage() {
                       <th className={styles.num}>Commission</th>
                       <th className={styles.num}>Payment fee</th>
                       <th className={styles.num}>You earn</th>
-                      <th className={styles.num}>From DNX</th>
+                      <th className={styles.num}>From Saral</th>
                     </tr>
                   </thead>
                   <tbody>

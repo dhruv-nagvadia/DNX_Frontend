@@ -462,7 +462,7 @@ export function PlatformCouponsManager() {
       <FormDialog
         open={editing !== null}
         title={isNew ? 'Add a platform coupon' : 'Edit coupon'}
-        subtitle="A site-wide discount code, usable across any business on DNX."
+        subtitle="A site-wide discount code, usable across any business on Saral."
         onClose={cancel}
         onSubmit={submit}
         tabs={tabs}

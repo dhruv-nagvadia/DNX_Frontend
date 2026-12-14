@@ -199,7 +199,7 @@ function FeatureList({ items }: { items: Feature[] }) {
 }
 
 /**
- * Landing page at "/": what DNX is for customers and for businesses.
+ * Landing page at "/": what Saral is for customers and for businesses.
  *
  * The customer experience ships as the mobile app, so this page explains the
  * platform, shows the live category list, and funnels businesses into the
@@ -227,7 +227,7 @@ export default function HomePage() {
               Book local services. <span className={styles.heroAccent}>Order from nearby stores.</span>
             </h1>
             <p className={styles.heroSub}>
-              DNX connects you with salons, clinics, repair pros and neighbourhood stores near
+              Saral connects you with salons, clinics, repair pros and neighbourhood stores near
               you — book a time slot or place an order in a few taps.
             </p>
             */}
@@ -235,7 +235,7 @@ export default function HomePage() {
               Book local services. <span className={styles.heroAccent}>In just a few taps.</span>
             </h1>
             <p className={styles.heroSub}>
-              DNX connects you with salons, clinics, repair pros and other local services near
+              Saral connects you with salons, clinics, repair pros and other local services near
               you — book a time slot in a few taps.
             </p>
             <div className={styles.heroCtas}>
@@ -250,8 +250,8 @@ export default function HomePage() {
             </div>
             <p className={styles.heroNote}>
               <Smartphone size={15} strokeWidth={2} aria-hidden="true" />
-              {/* SERVICES-ONLY: store/order copy disabled for launch — restore the commented original: Customers book and order on the DNX mobile app. */}
-              Customers book on the DNX mobile app.
+              {/* SERVICES-ONLY: store/order copy disabled for launch — restore the commented original: Customers book and order on the Saral mobile app. */}
+              Customers book on the Saral mobile app.
             </p>
           </div>
 
@@ -305,7 +305,7 @@ export default function HomePage() {
                   <h3 id="for-customers-title" className={styles.audienceTitle}>
                     For customers
                   </h3>
-                  <p className={styles.audienceSub}>On the DNX mobile app</p>
+                  <p className={styles.audienceSub}>On the Saral mobile app</p>
                 </div>
               </div>
               <FeatureList items={CUSTOMER_FEATURES} />
@@ -385,8 +385,8 @@ export default function HomePage() {
                 Run a business?
               </h2>
               <p className={styles.ctaBody}>
-                {/* SERVICES-ONLY: store/order copy disabled for launch — restore the commented original: List it on DNX and start taking bookings and orders from customers nearby. */}
-                List it on DNX and start taking bookings from customers nearby.
+                {/* SERVICES-ONLY: store/order copy disabled for launch — restore the commented original: List it on Saral and start taking bookings and orders from customers nearby. */}
+                List it on Saral and start taking bookings from customers nearby.
                 {userName ? ' Use this same account — no need to register again.' : ''}
               </p>
             </div>

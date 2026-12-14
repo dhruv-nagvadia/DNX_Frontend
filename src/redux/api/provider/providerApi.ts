@@ -213,7 +213,7 @@ export const providerApi = createApi({
       invalidatesTags: (_r, _e, { id }) => [{ type: 'MyBusiness', id }, 'MyBusinesses'],
     }),
 
-    // After a rejection: send the business back to DNX for another review.
+    // After a rejection: send the business back to Saral for another review.
     resubmitBusiness: builder.mutation<Provider, string>({
       query: (id) => ({ endpoint: endpoints.myProviderResubmit(id), method: 'post' }),
       transformResponse: (res: ApiEnvelope<Provider>) => res.data,

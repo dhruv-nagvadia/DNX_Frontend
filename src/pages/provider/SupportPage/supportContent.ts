@@ -34,7 +34,7 @@ export const FAQS: Faq[] = [
     category: 'payments',
     question: 'When do I get paid?',
     answer: [
-      'DNX pays out your online earnings manually. You can check your payout balance, past payouts, and the latest status under ',
+      'Saral pays out your online earnings manually. You can check your payout balance, past payouts, and the latest status under ',
       { to: '/earnings', label: 'Earnings → Payout balance' },
       '.',
     ],
@@ -44,7 +44,7 @@ export const FAQS: Faq[] = [
     category: 'payments',
     question: 'What is the commission rate?',
     answer: [
-      'DNX takes a commission on each completed sale. The current default rate, and any custom rate set for one of your businesses, are shown on the ',
+      'Saral takes a commission on each completed sale. The current default rate, and any custom rate set for one of your businesses, are shown on the ',
       { to: '/earnings', label: 'Earnings' },
       ' page. It comes out of your price — customers always pay the listed price.',
     ],
@@ -115,7 +115,7 @@ export const FAQS: Faq[] = [
     category: 'account',
     question: 'Why is my business blocked or pending?',
     answer: [
-      'New businesses show “Verification pending” until DNX reviews them. A blocked business has been paused by the platform — contact us below and we’ll tell you why and how to fix it.',
+      'New businesses show “Verification pending” until Saral reviews them. A blocked business has been paused by the platform — contact us below and we’ll tell you why and how to fix it.',
     ],
   },
   {

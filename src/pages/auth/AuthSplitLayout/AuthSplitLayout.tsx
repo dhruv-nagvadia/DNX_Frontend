@@ -125,7 +125,7 @@ export function AuthSplitLayout({ headline, subhead, children }: AuthSplitLayout
             <img
               className={styles.lockup}
               src={logoLockup}
-              alt="DNX Provider Portal"
+              alt="Saral Business Portal"
               draggable={false}
             />
           </div>

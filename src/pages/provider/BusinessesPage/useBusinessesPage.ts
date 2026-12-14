@@ -38,7 +38,7 @@ export function useBusinessesPage() {
       total: businesses.length,
       verified: businesses.filter((b) => b.approvalStatus === 'APPROVED' && !b.isBlocked).length,
       pending: businesses.filter((b) => b.approvalStatus === 'PENDING' && !b.isBlocked).length,
-      // Needs the owner's attention: blocked, Cash on Delivery turned off, or sent back by DNX.
+      // Needs the owner's attention: blocked, Cash on Delivery turned off, or sent back by Saral.
       attention: businesses.filter(
         (b) => b.isBlocked || b.codDisabledByAdmin || b.approvalStatus === 'REJECTED',
       ).length,

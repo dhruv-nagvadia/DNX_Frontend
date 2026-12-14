@@ -19,7 +19,7 @@ export default function AdminLoginPage() {
             <ShieldCheck size={14} aria-hidden="true" />
             Admin sign in
           </span>
-          <h2 className={card.title}>DNX Admin Console</h2>
+          <h2 className={card.title}>Saral Admin Console</h2>
           <p className={card.subtitle}>Sign in to manage the marketplace</p>
         </header>
 
@@ -63,7 +63,7 @@ export default function AdminLoginPage() {
           Sign in
         </AuthSubmit>
 
-        <p className={card.switch}>Access is limited to DNX administrators.</p>
+        <p className={card.switch}>Access is limited to Saral administrators.</p>
       </form>
     </AdminAuthLayout>
   );

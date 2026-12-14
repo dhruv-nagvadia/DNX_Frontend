@@ -37,14 +37,14 @@ export default function RegisterPage() {
 
   return (
     <AuthSplitLayout
-      headline="Grow your business with DNX"
+      headline="Grow your business with Saral"
       // SERVICES-ONLY: store/order copy disabled for launch — restore the commented original: subhead="List your services and products, take bookings and orders, and get paid."
       subhead="List your services, take bookings, and get paid."
     >
       <form className={card.card} onSubmit={onSubmit} noValidate>
         <header className={card.head}>
           <h2 className={card.title}>Create your account</h2>
-          <p className={card.subtitle}>Start managing your business on DNX</p>
+          <p className={card.subtitle}>Start managing your business on Saral</p>
         </header>
 
         {serverError && (

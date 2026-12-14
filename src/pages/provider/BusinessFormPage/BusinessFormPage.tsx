@@ -44,7 +44,7 @@ const STEP_COPY: Record<
   type: {
     label: 'Business type',
     title: 'What kind of business is this?',
-    subtitle: 'Choose how customers will use your business on DNX.',
+    subtitle: 'Choose how customers will use your business on Saral.',
     tip: 'Choose the right business type and category so customers can find you easily.',
   },
   details: {
@@ -542,7 +542,7 @@ export default function BusinessFormPage() {
                         </span>
                         {codLockedByAdmin ? (
                           <p className={`${styles.optionExtra} ${styles.lockedNote}`}>
-                            Cash on Delivery has been turned off for this business by DNX
+                            Cash on Delivery has been turned off for this business by Saral
                             {existing?.codDisabledReason
                               ? `: ${existing.codDisabledReason.trim().replace(/[.!?]+$/, '')}.`
                               : '.'}
@@ -550,7 +550,7 @@ export default function BusinessFormPage() {
                         ) : (
                           form.codEnabled && (
                             <p className={`${styles.optionExtra} ${styles.depositNote}`}>
-                              You collect the cash yourself — DNX&apos;s commission on cash sales is
+                              You collect the cash yourself — Saral&apos;s commission on cash sales is
                               taken off your next payout.
                             </p>
                           )

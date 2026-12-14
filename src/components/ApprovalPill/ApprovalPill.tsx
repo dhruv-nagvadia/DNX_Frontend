@@ -3,7 +3,7 @@ import { Check, Clock, RotateCcw } from 'lucide-react';
 import { Pill } from '@/components/Pill';
 import { ApprovalStatus } from '@/redux/api/provider/types';
 
-/** Where a business is in DNX's review, as the owner reads it. Callers handle "blocked" separately. */
+/** Where a business is in Saral's review, as the owner reads it. Callers handle "blocked" separately. */
 export function ApprovalPill({ status, className }: { status: ApprovalStatus; className?: string }) {
   if (status === 'APPROVED') {
     return (

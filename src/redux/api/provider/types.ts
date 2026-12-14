@@ -131,7 +131,7 @@ export interface DateHourInput {
   closeTime: string;
 }
 
-/** DNX's review of a business: PENDING (new), APPROVED (visible to customers) or REJECTED (sent back with a reason). */
+/** Saral's review of a business: PENDING (new), APPROVED (visible to customers) or REJECTED (sent back with a reason). */
 export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface Provider {
@@ -151,9 +151,9 @@ export interface Provider {
   ratingAvg: number;
   ratingCount: number;
   isVerified: boolean;
-  /** DNX's review: customers only see a business once it's APPROVED. */
+  /** Saral's review: customers only see a business once it's APPROVED. */
   approvalStatus: ApprovalStatus;
-  /** Why DNX sent it back (REJECTED only). */
+  /** Why Saral sent it back (REJECTED only). */
   rejectionReason?: string | null;
   depositPercent?: number;
   // Accepts Cash on Delivery at all — a product's own codEnabled can only
@@ -162,7 +162,7 @@ export interface Provider {
   // Offers Partial Pay at all — a product's/service's own partialPayEnabled
   // can only narrow this further, never override it back on.
   partialPayEnabled?: boolean;
-  // Set by DNX, not the owner: a blocked business is hidden from customers and
+  // Set by Saral, not the owner: a blocked business is hidden from customers and
   // takes no new bookings/orders; Cash on Delivery can be turned off for it.
   // (Only the owner's own endpoints return these.)
   isBlocked?: boolean;
@@ -371,7 +371,7 @@ export interface EarningsTransaction {
   earningMinor: number;
   onlineMinor: number;
   cashMinor: number;
-  /** What this sale adds to (or, for a cash sale, takes off) what DNX pays you: online money minus commission and the payment fee. */
+  /** What this sale adds to (or, for a cash sale, takes off) what Saral pays you: online money minus commission and the payment fee. */
   payableMinor: number;
 }
 
@@ -393,9 +393,9 @@ export interface Earnings {
   /** Open bookings/orders — what they'd be worth if they complete. */
   upcoming: EarningsTotals;
   balance: {
-    /** Online money DNX collected for the provider's finished sales (all time). */
+    /** Online money Saral collected for the provider's finished sales (all time). */
     earnedOnlineMinor: number;
-    /** DNX's commission on all those finished sales, online and cash (all time). */
+    /** Saral's commission on all those finished sales, online and cash (all time). */
     earnedCommissionMinor: number;
     /** Online payment fees on those sales, deducted from the payout (all time). */
     earnedGatewayFeeMinor: number;

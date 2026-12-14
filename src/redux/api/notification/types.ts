@@ -9,7 +9,7 @@ export type NotificationType =
   | 'BOOKING_REMINDER'
   // A customer's personal reminder is due (customer app only).
   | 'REMINDER_DUE'
-  // DNX approved a provider's new business, or sent it back with changes to make (provider).
+  // Saral approved a provider's new business, or sent it back with changes to make (provider).
   | 'BUSINESS_REVIEWED';
 
 export interface AppNotification {

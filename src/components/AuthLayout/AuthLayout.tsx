@@ -13,10 +13,10 @@ export function AuthLayout({ children }: AuthLayoutProps) {
         <div className={styles.brandInner}>
           <a className={styles.logo} href="/">
             <span className={styles.mark} aria-hidden="true">
-              D
+              S
             </span>
             <span className={styles.wordmark}>
-              DNX <span className={styles.wordmarkThin}>for Business</span>
+              Saral <span className={styles.wordmarkThin}>for Business</span>
             </span>
           </a>
 
@@ -32,7 +32,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
 
           <p className={styles.trust}>
             Built for appointment-based businesses across India.
-            <span className={styles.copyright}>© {new Date().getFullYear()} DNX</span>
+            <span className={styles.copyright}>© {new Date().getFullYear()} Saral</span>
           </p>
         </div>
       </aside>

@@ -13,7 +13,7 @@ function initialsOf(name: string): string {
       .filter(Boolean)
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('') || 'D'
+      .join('') || 'S'
   );
 }
 
@@ -58,7 +58,7 @@ export function ProfileMenu({ compact = false }: ProfileMenuProps) {
     setOpen((o) => !o);
   };
 
-  const name = user?.fullName ?? 'DNX';
+  const name = user?.fullName ?? 'Saral';
 
   return (
     <div className={styles.root} ref={rootRef}>

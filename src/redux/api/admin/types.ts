@@ -241,7 +241,7 @@ export interface FinanceAgg {
   completedCount: number;
   /** Value of completed sales (plus payments kept after a no-show / late cancel). */
   grossMinor: number;
-  /** Of that, paid through the gateway (DNX holds it). */
+  /** Of that, paid through the gateway (Saral holds it). */
   onlineMinor: number;
   /** Of that, collected in person by the provider (COD / the cash part of a partial). */
   cashMinor: number;
@@ -251,7 +251,7 @@ export interface FinanceAgg {
   providerFeeMinor: number;
   /** What providers keep after commission and the passed-on gateway fee. */
   earningMinor: number;
-  /** Online money held minus commission and passed-on fees — what DNX still has to pass on. Negative = to take back. */
+  /** Online money held minus commission and passed-on fees — what Saral still has to pass on. Negative = to take back. */
   payableMinor: number;
   upcomingCount: number;
   upcomingMinor: number;
@@ -294,7 +294,7 @@ export interface FinanceTransaction {
   /** Of that fee, the part passed on to the provider. */
   providerFeeMinor: number;
   earningMinor: number;
-  /** Online money DNX holds for this sale minus its commission and the passed-on fee. Negative for a cash sale: taken off what DNX owes the provider. */
+  /** Online money Saral holds for this sale minus its commission and the passed-on fee. Negative for a cash sale: taken off what Saral owes the provider. */
   payableMinor: number;
 }
 
@@ -401,13 +401,13 @@ export interface AdminProviderBusiness {
   type: 'SERVICE' | 'STORE';
   city: string | null;
   isActive: boolean;
-  /** DNX's review: only APPROVED businesses are visible to customers. */
+  /** Saral's review: only APPROVED businesses are visible to customers. */
   approvalStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
   rejectionReason: string | null;
   isBlocked: boolean;
   blockedReason: string | null;
   blockedAt: string | null;
-  /** The business's effective COD switch (off if the owner turned it off, or DNX did). */
+  /** The business's effective COD switch (off if the owner turned it off, or Saral did). */
   codEnabled: boolean;
   codDisabledByAdmin: boolean;
   codDisabledReason: string | null;
@@ -450,7 +450,7 @@ export interface AdminProviderDetail {
     blockedAt: string | null;
     createdAt: string;
   };
-  /** What DNX owes the provider (positive) or they owe DNX (negative). */
+  /** What Saral owes the provider (positive) or they owe Saral (negative). */
   balanceMinor: number;
   businesses: AdminProviderBusiness[];
 }

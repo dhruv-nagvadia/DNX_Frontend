@@ -107,7 +107,7 @@ function PaymentCell({ t }: { t: FinanceTransaction }) {
   );
 }
 
-/** What this one sale adds to — or, for cash sales, takes off — what DNX pays the provider. */
+/** What this one sale adds to — or, for cash sales, takes off — what Saral pays the provider. */
 function PayableCell({ t }: { t: FinanceTransaction }) {
   if (t.state === 'NONE') return <span className={styles.muted}>—</span>;
   const open = t.state === 'UPCOMING';
@@ -234,7 +234,7 @@ function SummaryTiles({ s }: { s: FinanceAgg }) {
         label="Paid online"
         value={formatMoney(s.onlineMinor)}
         icon={<Wallet size={20} />}
-        note="Collected by DNX"
+        note="Collected by Saral"
       />
       <MoneyTile
         tone="peach"
@@ -295,7 +295,7 @@ export function AdminTransactions() {
       <p className={styles.infoBox}>
         <Info size={16} aria-hidden="true" />
         <span>
-          <strong>How it adds up:</strong> DNX collects the online part of each payment, so it owes
+          <strong>How it adds up:</strong> Saral collects the online part of each payment, so it owes
           the provider that money <strong>minus its commission</strong>. For cash / COD the
           provider keeps the cash, so the commission on it is <strong>taken off</strong> what you
           owe them. A partial payment does both: the commission comes out of the online deposit

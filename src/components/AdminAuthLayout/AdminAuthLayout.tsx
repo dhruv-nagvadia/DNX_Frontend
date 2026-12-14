@@ -117,7 +117,7 @@ export function AdminAuthLayout({ children }: AdminAuthLayoutProps) {
             <LogoMark className={`${split.mark} ${styles.mark}`} />
             <span className={split.brandDivider} aria-hidden="true" />
             <span className={split.brandText}>
-              <span className={split.brandName}>DNX Marketplace</span>
+              <span className={split.brandName}>Saral</span>
               <span className={split.brandSub}>Admin Console</span>
             </span>
           </div>
@@ -129,7 +129,7 @@ export function AdminAuthLayout({ children }: AdminAuthLayoutProps) {
               all in one place
             </h1>
             <p className={split.subhead}>
-              Internal console for managing DNX itself — providers, customers, payments and
+              Internal console for managing Saral itself — providers, customers, payments and
               offers.
             </p>
 
@@ -156,7 +156,7 @@ export function AdminAuthLayout({ children }: AdminAuthLayoutProps) {
           <p className={split.legal}>
             <ShieldCheck size={14} aria-hidden="true" />
             Restricted access
-            <span aria-hidden="true">·</span>© {new Date().getFullYear()} DNX
+            <span aria-hidden="true">·</span>© {new Date().getFullYear()} Saral
           </p>
         </div>
       </main>

@@ -112,7 +112,7 @@ export function useRegisterPage() {
           setServerError(
             phoneTaken
               ? 'An account with this phone number already exists. Sign in instead, or use a different number.'
-              : 'You already have a DNX account with this email. Sign in and you can list your business from there.',
+              : 'You already have a Saral account with this email. Sign in and you can list your business from there.',
           );
           return;
         }

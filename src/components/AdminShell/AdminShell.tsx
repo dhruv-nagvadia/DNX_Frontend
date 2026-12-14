@@ -61,7 +61,7 @@ export function AdminShell({ children }: AdminShellProps) {
         <Link className={styles.brand} to="/admin/dashboard">
           <LogoMark className={styles.logo} />
           <span className={styles.brandText}>
-            <span className={styles.wordmark}>DNX Marketplace</span>
+            <span className={styles.wordmark}>Saral</span>
             <span className={styles.wordmarkSub}>Admin Console</span>
           </span>
         </Link>

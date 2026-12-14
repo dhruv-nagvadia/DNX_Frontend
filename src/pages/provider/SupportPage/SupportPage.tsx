@@ -41,7 +41,7 @@ const QUICK_LINKS: { to: string; label: string; icon: ReactNode; tone: string }[
 ];
 
 /**
- * Help centre: searchable FAQ plus direct, always-visible ways to reach DNX
+ * Help centre: searchable FAQ plus direct, always-visible ways to reach Saral
  * support — no ticket/chat-only dead end when something goes wrong mid-job.
  */
 export default function SupportPage() {
@@ -70,7 +70,7 @@ export default function SupportPage() {
       <div className={styles.titleBlock}>
         <h1 className={styles.title}>Help &amp; Support</h1>
         <p className={styles.subtitle}>
-          Get help, find answers, or contact the DNX support team.
+          Get help, find answers, or contact the Saral support team.
         </p>
       </div>
       <div className={styles.topControls}>

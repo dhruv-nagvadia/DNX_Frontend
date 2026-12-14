@@ -114,7 +114,7 @@ export function DoneCard({ business: created, photoUploadFailed }: DoneCardProps
       <ApprovalPill status={business.approvalStatus} className={styles.doneStatus} />
       {business.approvalStatus !== 'APPROVED' && (
         <p className={styles.doneLead}>
-          DNX reviews every new business before customers can see it. We&apos;ll notify you as soon as
+          Saral reviews every new business before customers can see it. We&apos;ll notify you as soon as
           it&apos;s approved. Meanwhile, finish the steps below so it&apos;s ready to go.
         </p>
       )}

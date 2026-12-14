@@ -132,7 +132,7 @@ export function DeleteAccountDialog({
       size="sm"
       tone="danger"
       title="Delete account"
-      subtitle="This permanently removes your provider account and your businesses from DNX. You’ll be signed out."
+      subtitle="This permanently removes your provider account and your businesses from Saral. You’ll be signed out."
       icon={<Trash2 size={20} />}
       onClose={onClose}
       onSubmit={submit}

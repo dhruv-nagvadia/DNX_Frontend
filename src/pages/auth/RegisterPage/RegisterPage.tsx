@@ -1,4 +1,4 @@
-import { Lock, Mail, Phone, User } from 'lucide-react';
+import { KeyRound, Lock, Mail, Phone, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { AlertBanner } from '@/components/AlertBanner';
@@ -32,8 +32,26 @@ function StrengthMeter({ value }: { value: string }) {
 
 /** JSX only — logic comes from useRegisterPage. */
 export default function RegisterPage() {
-  const { form, errors, serverError, accountExists, isLoading, onChange, onBlur, onSubmit } =
-    useRegisterPage();
+  const {
+    emailVerified,
+    emailAwaitingCode,
+    emailCode,
+    emailCodeError,
+    emailResendIn,
+    emailSending,
+    emailConfirming,
+    onChangeEmailCode,
+    onVerifyEmail,
+    onConfirmEmailCode,
+    form,
+    errors,
+    serverError,
+    accountExists,
+    isLoading,
+    onChange,
+    onBlur,
+    onSubmit,
+  } = useRegisterPage();
 
   return (
     <AuthSplitLayout
@@ -93,8 +111,62 @@ export default function RegisterPage() {
             onChange={onChange}
             onBlur={onBlur}
             error={errors.email}
+            action={{
+              label: 'Verify',
+              onClick: onVerifyEmail,
+              done: emailVerified,
+              loading: emailSending,
+              disabled: !form.email.trim() || isLoading,
+            }}
             disabled={isLoading}
           />
+
+          {emailAwaitingCode && (
+            <AuthField
+              id="emailCode"
+              name="emailCode"
+              label="Verification code"
+              icon={KeyRound}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              autoFocus
+              placeholder="6-digit code"
+              maxLength={6}
+              value={emailCode}
+              onChange={(e) => onChangeEmailCode(e.target.value)}
+              onKeyDown={(e) => {
+                // Enter confirms the code here instead of submitting the whole sign-up form.
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  onConfirmEmailCode();
+                }
+              }}
+              error={emailCodeError}
+              action={{
+                label: 'Confirm',
+                onClick: onConfirmEmailCode,
+                loading: emailConfirming,
+                disabled: emailCode.length !== 6,
+              }}
+              disabled={emailConfirming}
+            >
+              <span className={card.switch}>
+                Sent to {form.email.trim()}. It can take a minute — check spam too.{' '}
+                {emailResendIn > 0 ? (
+                  <span>Resend in {emailResendIn}s</span>
+                ) : (
+                  <button
+                    type="button"
+                    className={`${card.link} ${card.linkButton}`}
+                    onClick={onVerifyEmail}
+                    disabled={isLoading}
+                  >
+                    Resend code
+                  </button>
+                )}
+              </span>
+            </AuthField>
+          )}
 
           <AuthField
             id="phone"

@@ -126,3 +126,51 @@
     font-size: var(--m-fs-body);
   }
 }
+
+/* Label on the left, action ("Verify" button / "Verified" tick) on the right. */
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 28px;
+}
+
+.actionBtn {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(29, 78, 216, 0.09);
+  color: var(--color-primary-dark);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--dur-fast, 0.15s) ease;
+}
+
+.actionBtn:hover:not(:disabled) {
+  background: rgba(29, 78, 216, 0.16);
+}
+
+.actionBtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-primary-ring);
+}
+
+.actionBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.actionDone {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  color: #15803d;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}

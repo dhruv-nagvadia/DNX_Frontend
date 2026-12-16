@@ -8,6 +8,10 @@ import {
   RegisterRequest,
   RequestPasswordResetRequest,
   ResetPasswordRequest,
+  SendEmailCodeRequest,
+  SendEmailCodeResponse,
+  VerifyEmailCodeRequest,
+  VerifyEmailCodeResponse,
 } from './types';
 import { ApiEnvelope } from '../types';
 
@@ -23,6 +27,16 @@ export const authApi = createApi({
       query: (data) => ({ endpoint: endpoints.login, method: 'post', data, timeout: AUTH_TIMEOUT_MS }),
       transformResponse: (res: ApiEnvelope<AuthData>) => res.data,
       invalidatesTags: ['Me'],
+    }),
+
+    sendEmailCode: builder.mutation<SendEmailCodeResponse, SendEmailCodeRequest>({
+      query: (data) => ({ endpoint: endpoints.sendEmailCode, method: 'post', data, timeout: AUTH_TIMEOUT_MS }),
+      transformResponse: (res: ApiEnvelope<SendEmailCodeResponse>) => res.data,
+    }),
+
+    verifyEmailCode: builder.mutation<VerifyEmailCodeResponse, VerifyEmailCodeRequest>({
+      query: (data) => ({ endpoint: endpoints.verifyEmailCode, method: 'post', data, timeout: AUTH_TIMEOUT_MS }),
+      transformResponse: (res: ApiEnvelope<VerifyEmailCodeResponse>) => res.data,
     }),
 
     register: builder.mutation<AuthData, RegisterRequest>({
@@ -68,6 +82,8 @@ export const authApi = createApi({
 
 export const {
   useLoginMutation,
+  useSendEmailCodeMutation,
+  useVerifyEmailCodeMutation,
   useRegisterMutation,
   useGetMeQuery,
   useLazyGetMeQuery,

@@ -115,11 +115,6 @@ export function AdminAuthLayout({ children }: AdminAuthLayoutProps) {
         <div className={split.brandInner}>
           <div className={split.brand}>
             <LogoMark className={`${split.mark} ${styles.mark}`} />
-            <span className={split.brandDivider} aria-hidden="true" />
-            <span className={split.brandText}>
-              <span className={split.brandName}>Saral</span>
-              <span className={split.brandSub}>Admin Console</span>
-            </span>
           </div>
 
           <div className={split.pitch}>

@@ -7,6 +7,7 @@ import { resetAllApiCaches } from '@/redux/resetApiCaches';
 import { setCurrentUser } from '@/redux/slices/userSlice';
 import { apiErrorMessage, retryOnce } from '@/utils/apiError';
 import { tokenStorage } from '@/utils/tokenStorage';
+import { useEmailVerification } from '@/hooks/useEmailVerification';
 
 import { RegisterErrors, RegisterForm } from './types';
 import { validateRegister } from './validation';
@@ -24,7 +25,9 @@ const EMPTY: RegisterForm = {
 export function useRegisterPage() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const [registerProvider, { isLoading }] = useRegisterMutation();
+  const [registerProvider, { isLoading: registering }] = useRegisterMutation();
+  const verification = useEmailVerification();
+  const isLoading = registering;
 
   const [form, setForm] = useState<RegisterForm>(EMPTY);
   const [errors, setErrors] = useState<RegisterErrors>({});
@@ -58,6 +61,93 @@ export function useRegisterPage() {
     [form],
   );
 
+  /** Turns a failed call into the message / next action the person needs. */
+  const handleError = useCallback((err: unknown) => {
+    const status = (err as { status?: number })?.status;
+
+    if (status === 409) {
+      // One person can be both a customer and a business owner, so an
+      // existing email means "sign in" — never "use another address".
+      setAccountExists(true);
+      // The backend says which detail is taken; only the phone case needs its own wording.
+      const phoneTaken = /phone/i.test(apiErrorMessage(err, ''));
+      setServerError(
+        phoneTaken
+          ? 'An account with this phone number already exists. Sign in instead, or use a different number.'
+          : 'You already have a Saral account with this email. Sign in and you can list your business from there.',
+      );
+      return;
+    }
+    setServerError(
+      apiErrorMessage(err, 'Something went wrong while creating your account. Please try again.'),
+    );
+  }, []);
+
+  /** Creates the account (after the email check, when the server asks for one) and signs the person in. */
+  const createAccount = useCallback(
+    async (emailToken?: string) => {
+      const payload = {
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        password: form.password,
+        role: 'PROVIDER' as const,
+        emailToken,
+      };
+      // If the first try times out after the server already created the account, the retry is
+      // signed straight in by the backend (same password) instead of failing with "already exists".
+      const result = await retryOnce(() => registerProvider(payload).unwrap());
+
+      // A fresh signup is an intentional session — keep them signed in.
+      tokenStorage.save(
+        { accessToken: result.accessToken, refreshToken: result.refreshToken },
+        true,
+      );
+      // A previous account's session on this tab may have left cached data behind.
+      resetAllApiCaches(dispatch);
+      dispatch(
+        setCurrentUser({
+          id: result.id,
+          email: result.email,
+          fullName: result.fullName,
+          role: result.role,
+          phone: result.phone,
+          avatarUrl: result.avatarUrl,
+          createdAt: result.createdAt,
+        }),
+      );
+      // Next step: create their first business.
+      navigate('/businesses/new');
+    },
+    [form, registerProvider, dispatch, navigate],
+  );
+
+  /** "Verify" next to the email: checks the address looks right, then emails a code. */
+  const onVerifyEmail = useCallback(async () => {
+    setServerError(null);
+    setAccountExists(false);
+    const emailError = validateRegister(form).email;
+    if (emailError) {
+      setErrors((prev) => ({ ...prev, email: emailError }));
+      return;
+    }
+    try {
+      await verification.sendCode(
+        form.email,
+        /^\d{10}$/.test(form.phone.trim()) ? form.phone.trim() : undefined,
+      );
+    } catch (err) {
+      handleError(err);
+    }
+  }, [form, verification, handleError]);
+
+  const onConfirmEmailCode = useCallback(async () => {
+    setServerError(null);
+    const ok = await verification.confirmCode(form.email);
+    // Clear a stale "verify first" message once it is done.
+    if (ok) setErrors((prev) => (prev.email ? { ...prev, email: undefined } : prev));
+  }, [form.email, verification]);
+
   const onSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -65,62 +155,40 @@ export function useRegisterPage() {
       setAccountExists(false);
 
       const validationErrors = validateRegister(form);
+      // The details can't be saved until the email is confirmed (the server enforces this too).
+      if (!validationErrors.email && !verification.isVerified(form.email)) {
+        validationErrors.email = 'Please verify your email first';
+      }
       setErrors(validationErrors);
       if (Object.keys(validationErrors).length > 0) return;
 
       try {
-        const payload = {
-          fullName: form.fullName.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-          password: form.password,
-          role: 'PROVIDER' as const,
-        };
-        // If the first try times out after the server already created the account, the retry is
-        // signed straight in by the backend (same password) instead of failing with "already exists".
-        const result = await retryOnce(() => registerProvider(payload).unwrap());
-
-        // A fresh signup is an intentional session — keep them signed in.
-        tokenStorage.save(
-          { accessToken: result.accessToken, refreshToken: result.refreshToken },
-          true,
-        );
-        // A previous account's session on this tab may have left cached data behind.
-        resetAllApiCaches(dispatch);
-        dispatch(
-          setCurrentUser({
-            id: result.id,
-            email: result.email,
-            fullName: result.fullName,
-            role: result.role,
-            phone: result.phone,
-            avatarUrl: result.avatarUrl,
-            createdAt: result.createdAt,
-          }),
-        );
-        // Next step: create their first business.
-        navigate('/businesses/new');
+        await createAccount(verification.tokenFor(form.email));
       } catch (err) {
-        const status = (err as { status?: number })?.status;
-
-        if (status === 409) {
-          // One person can be both a customer and a business owner, so an
-          // existing email means "sign in" — never "use another address".
-          setAccountExists(true);
-          // The backend says which detail is taken; only the phone case needs its own wording.
-          const phoneTaken = /phone/i.test(apiErrorMessage(err, ''));
-          setServerError(
-            phoneTaken
-              ? 'An account with this phone number already exists. Sign in instead, or use a different number.'
-              : 'You already have a Saral account with this email. Sign in and you can list your business from there.',
-          );
-          return;
-        }
-        setServerError(apiErrorMessage(err, 'Something went wrong while creating your account. Please try again.'));
+        handleError(err);
       }
     },
-    [form, registerProvider, dispatch, navigate],
+    [form, verification, createAccount, handleError],
   );
 
-  return { form, errors, serverError, accountExists, isLoading, onChange, onBlur, onSubmit };
+  return {
+    emailVerified: verification.isVerified(form.email),
+    emailAwaitingCode: verification.isAwaitingCode(form.email),
+    emailCode: verification.code,
+    emailCodeError: verification.codeError,
+    emailResendIn: verification.resendIn,
+    emailSending: verification.sending,
+    emailConfirming: verification.verifying,
+    onChangeEmailCode: verification.setCode,
+    onVerifyEmail,
+    onConfirmEmailCode,
+    form,
+    errors,
+    serverError,
+    accountExists,
+    isLoading,
+    onChange,
+    onBlur,
+    onSubmit,
+  };
 }

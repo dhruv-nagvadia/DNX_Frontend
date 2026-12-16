@@ -6,6 +6,8 @@ export const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4
 
 export const endpoints = {
   // Auth — provider accounts (PROVIDER); refresh/me are shared/token-based
+  sendEmailCode: '/provider/auth/email/send-code',
+  verifyEmailCode: '/provider/auth/email/verify-code',
   register: '/provider/auth/register',
   login: '/provider/auth/login',
   forgotPassword: '/provider/auth/forgot-password',

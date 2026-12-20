@@ -1311,3 +1311,11 @@ p.optionExtra.depositNote {
   line-height: 1.55;
   color: var(--color-text-secondary);
 }
+
+/* Short instruction above the map: current location for precision, otherwise search / tap the map. */
+.locationNote {
+  margin: 0 0 var(--space-2, 8px);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm, 13px);
+  line-height: 1.5;
+}

@@ -59,6 +59,7 @@ export const endpoints = {
 
   // Reverse geocoding proxy (avoids Nominatim's missing CORS headers)
   reverseGeocode: '/geo/reverse',
+  searchPlaces: '/geo/search',
 
   // In-app notifications (shared/token-based; any role)
   notifications: '/notifications',

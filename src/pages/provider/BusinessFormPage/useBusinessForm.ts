@@ -10,7 +10,7 @@ import {
 } from '@/redux/api/provider/providerApi';
 
 import { isRasterImage, IMAGE_REJECT_MSG } from '@/utils/imageValidation';
-import { lookupPincode, reverseGeocode } from '@/utils/geoLookup';
+import { lookupPincode, reverseGeocode, type PlaceResult } from '@/utils/geoLookup';
 import type { Provider } from '@/redux/api/provider/types';
 import { BusinessForm, BusinessFormErrors, BusinessStepId, PickedImage } from './types';
 import { STEP_FIELDS, validateBusiness } from './validation';
@@ -228,46 +228,88 @@ export function useBusinessForm() {
     [images.length],
   );
 
-  // Uses the browser's built-in geolocation (no API key needed) for coordinates,
-  // then reverse-geocodes them to fill in address/PIN/city/state too, so the
-  // business can be found via "nearest" search AND by postal/city/state.
+  // The map is the source of truth for where the business is: choosing a spot (search result, map
+  // click, dragged pin or current location) saves its coordinates and fills the address, PIN, city
+  // and state, which stay editable afterwards.
+  const [resolvingPlace, setResolvingPlace] = useState(false);
+  const placeRequest = useRef(0);
+
+  const applyPlace = useCallback(async (lat: number, lng: number, place?: PlaceResult) => {
+    const latitude = String(Math.round(lat * 1e6) / 1e6);
+    const longitude = String(Math.round(lng * 1e6) / 1e6);
+    setForm((prev) => ({ ...prev, latitude, longitude }));
+    setLocationError(null);
+    // The address now comes from the map, not from a typed PIN.
+    pincodeEditedByUser.current = false;
+    setPinLookup(null);
+    setPinLookupFailed(false);
+
+    const request = ++placeRequest.current;
+    // Always read the address off the pinned spot — that gives the real town, state and PIN —
+    // and use whatever the search result carried only where the lookup comes back empty.
+    setResolvingPlace(true);
+    const found = await reverseGeocode(lat, lng);
+    // A newer pick arrived while this lookup ran — let that one win.
+    if (request !== placeRequest.current) return;
+    setResolvingPlace(false);
+    const parts = {
+      address: found.address ?? place?.address ?? undefined,
+      city: found.city ?? place?.city ?? undefined,
+      state: found.state ?? place?.state ?? undefined,
+      postalCode: found.postalCode ?? place?.postalCode ?? undefined,
+    };
+
+    setForm((prev) => ({
+      ...prev,
+      addressLine: parts.address ?? prev.addressLine,
+      city: parts.city ?? prev.city,
+      state: parts.state ?? prev.state,
+      postalCode: parts.postalCode ?? prev.postalCode,
+    }));
+    setAutoFilled((prev) => ({
+      city: parts.city ? true : prev.city,
+      state: parts.state ? true : prev.state,
+    }));
+    setErrors((prev) => ({
+      ...prev,
+      latitude: undefined,
+      addressLine: undefined,
+      city: undefined,
+      state: undefined,
+      postalCode: undefined,
+    }));
+  }, []);
+
+  /** A spot chosen on the map or from the search results. */
+  const pickLocation = useCallback(
+    (picked: { latitude: number; longitude: number; place?: PlaceResult }) =>
+      applyPlace(picked.latitude, picked.longitude, picked.place),
+    [applyPlace],
+  );
+
+  // Uses the browser's built-in geolocation (no API key needed), then pins that spot like any other pick.
   const useCurrentLocation = useCallback(() => {
     if (!navigator.geolocation) {
-      setLocationError('Location isn’t available in this browser.');
+      setLocationError('Location isn’t available in this browser. Search for your place instead.');
       return;
     }
     setLocating(true);
     setLocationError(null);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const latitude = String(Math.round(pos.coords.latitude * 1e6) / 1e6);
-        const longitude = String(Math.round(pos.coords.longitude * 1e6) / 1e6);
-        setForm((prev) => ({ ...prev, latitude, longitude }));
-
-        reverseGeocode(pos.coords.latitude, pos.coords.longitude)
-          .then(({ address, city, state, postalCode }) => {
-            setForm((prev) => ({
-              ...prev,
-              addressLine: address ?? prev.addressLine,
-              city: city ?? prev.city,
-              state: state ?? prev.state,
-              postalCode: postalCode ?? prev.postalCode,
-            }));
-            setAutoFilled((prev) => ({ city: city ? true : prev.city, state: state ? true : prev.state }));
-          })
-          .finally(() => setLocating(false));
+        applyPlace(pos.coords.latitude, pos.coords.longitude).finally(() => setLocating(false));
       },
       (err) => {
         setLocationError(
           err.code === err.PERMISSION_DENIED
-            ? 'Location access was denied. You can allow it in your browser settings.'
-            : 'Could not get your location. Please try again.',
+            ? 'Location access was denied. Search for your place above, or allow it in your browser settings.'
+            : 'Could not get your location. Search for your place above instead.',
         );
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 10_000 },
     );
-  }, []);
+  }, [applyPlace]);
 
   const removeImage = useCallback((index: number) => {
     setImages((prev) => {
@@ -332,7 +374,9 @@ export function useBusinessForm() {
       setErrors(validationErrors);
       if (Object.keys(validationErrors).length > 0) {
         // Take them to the first step that has a problem.
-        const firstBad = stepIds.findIndex((id) => STEP_FIELDS[id].some((f) => validationErrors[f]));
+        const firstBad = stepIds.findIndex((id) =>
+          STEP_FIELDS[id].some((f) => validationErrors[f]),
+        );
         if (firstBad >= 0) {
           setStep(firstBad);
           scrollToTop();
@@ -371,7 +415,9 @@ export function useBusinessForm() {
           let uploadFailed = false;
           for (let i = 0; i < images.length; i += UPLOAD_BATCH) {
             const fd = new FormData();
-            const batch = await Promise.all(images.slice(i, i + UPLOAD_BATCH).map((img) => shrinkImage(img.file)));
+            const batch = await Promise.all(
+              images.slice(i, i + UPLOAD_BATCH).map((img) => shrinkImage(img.file)),
+            );
             batch.forEach((file) => fd.append('images', file));
             try {
               await uploadImages({ id: business.id, formData: fd }).unwrap();
@@ -387,7 +433,19 @@ export function useBusinessForm() {
         setServerError('Could not save. Please check your details and try again.');
       }
     },
-    [form, images, isEdit, id, createProvider, updateBusiness, uploadImages, navigate, isLastStep, next, stepIds],
+    [
+      form,
+      images,
+      isEdit,
+      id,
+      createProvider,
+      updateBusiness,
+      uploadImages,
+      navigate,
+      isLastStep,
+      next,
+      stepIds,
+    ],
   );
 
   return {
@@ -426,6 +484,8 @@ export function useBusinessForm() {
       saveNowRef.current = true;
     },
     useCurrentLocation,
+    pickLocation,
+    resolvingPlace,
     locating,
     locationError,
     resolvingPincode,

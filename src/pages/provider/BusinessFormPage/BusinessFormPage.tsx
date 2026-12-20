@@ -10,10 +10,8 @@ import {
   CloudUpload,
   Command,
   CreditCard,
-  Crosshair,
   Info,
   Layers,
-  MapPin,
   // ShoppingBag, // SERVICES-ONLY: unused while the Store option is disabled — uncomment to restore
   Star,
   X,
@@ -23,6 +21,7 @@ import { AlertBanner } from '@/components/AlertBanner';
 import { AppShell } from '@/components/AppShell';
 import shellStyles from '@/components/AppShell/AppShell.module.css';
 import { CategoryIcon } from '@/components/CategoryIcon';
+import { LocationPicker } from '@/components/LocationPicker';
 import { NotificationBell } from '@/components/NotificationBell';
 import { ProfileMenu } from '@/components/ProfileMenu';
 import { useGetMyBusinessQuery } from '@/redux/api/provider/providerApi';
@@ -71,7 +70,6 @@ const STEP_COPY: Record<
     label: 'Location',
     title: 'Where are you?',
     subtitle: 'Add your business address so customers can find you easily.',
-    optional: true,
     tip: 'A correct location helps customers find your business on the map and get accurate directions.',
   },
 };
@@ -144,6 +142,8 @@ export default function BusinessFormPage() {
     removeImage,
     onSubmit,
     useCurrentLocation,
+    pickLocation,
+    resolvingPlace,
     locating,
     locationError,
     resolvingPincode,
@@ -206,7 +206,6 @@ export default function BusinessFormPage() {
   const copy = STEP_COPY[stepId];
   const isStore = form.type === 'STORE';
   const depositShown = Number(form.depositPercent) > 0 ? Number(form.depositPercent) : 20;
-  const hasLocation = !!form.latitude && !!form.longitude;
   const codLockedByAdmin = !!existing?.codDisabledByAdmin;
 
   // ── Live preview data (all from the form / the saved business) ──
@@ -550,8 +549,8 @@ export default function BusinessFormPage() {
                         ) : (
                           form.codEnabled && (
                             <p className={`${styles.optionExtra} ${styles.depositNote}`}>
-                              You collect the cash yourself — Saral&apos;s commission on cash sales is
-                              taken off your next payout.
+                              You collect the cash yourself — Saral&apos;s commission on cash sales
+                              is taken off your next payout.
                             </p>
                           )
                         )}
@@ -655,17 +654,41 @@ export default function BusinessFormPage() {
                 {stepId === 'location' && (
                   <>
                     <div className={styles.field}>
+                      <span className={styles.label}>Pin your business on the map</span>
+                      <p className={styles.locationNote}>
+                        At your business now? Tap <strong>Use my current location</strong> for the
+                        most precise spot. Not there, or location access is off? Search for the
+                        place or tap the map to add the location. You can&apos;t continue until a
+                        location is set.
+                      </p>
+                      <LocationPicker
+                        latitude={form.latitude ? Number(form.latitude) : null}
+                        longitude={form.longitude ? Number(form.longitude) : null}
+                        onPick={pickLocation}
+                        onUseCurrentLocation={useCurrentLocation}
+                        locating={locating}
+                        resolving={resolvingPlace}
+                        error={locationError}
+                      />
+                      {errors.latitude && <p className={styles.fieldError}>{errors.latitude}</p>}
+                    </div>
+
+                    <div className={styles.field}>
                       <label className={styles.label} htmlFor="addressLine">
                         Address
                       </label>
                       <input
                         id="addressLine"
                         name="addressLine"
-                        className={styles.input}
+                        className={`${styles.input} ${errors.addressLine ? styles.inputError : ''}`}
                         placeholder="Shop / building, street"
                         value={form.addressLine}
                         onChange={onChange}
+                        aria-invalid={!!errors.addressLine}
                       />
+                      {errors.addressLine && (
+                        <p className={styles.fieldError}>{errors.addressLine}</p>
+                      )}
                     </div>
 
                     <div className={styles.field}>
@@ -678,10 +701,11 @@ export default function BusinessFormPage() {
                           name="postalCode"
                           inputMode="numeric"
                           maxLength={6}
-                          className={styles.input}
+                          className={`${styles.input} ${errors.postalCode ? styles.inputError : ''}`}
                           placeholder="380015"
                           value={form.postalCode}
                           onChange={onChange}
+                          aria-invalid={!!errors.postalCode}
                         />
                         <div className={styles.pinStatus} aria-live="polite">
                           {resolvingPincode ? (
@@ -698,6 +722,9 @@ export default function BusinessFormPage() {
                           ) : null}
                         </div>
                       </div>
+                      {errors.postalCode && (
+                        <p className={styles.fieldError}>{errors.postalCode}</p>
+                      )}
                     </div>
 
                     <div className={styles.row}>
@@ -710,48 +737,27 @@ export default function BusinessFormPage() {
                             <input
                               id={key}
                               name={key}
-                              className={`${styles.input} ${autoFilled[key] && form[key] ? styles.inputAuto : ''}`}
+                              className={`${styles.input} ${autoFilled[key] && form[key] ? styles.inputAuto : ''} ${errors[key] ? styles.inputError : ''}`}
                               placeholder="Auto-filled from PIN code"
                               value={form[key]}
                               onChange={onChange}
+                              aria-invalid={!!errors[key]}
                             />
                             {autoFilled[key] && form[key] && (
                               <span className={styles.autoTag}>Auto-filled</span>
                             )}
                           </div>
+                          {errors[key] && <p className={styles.fieldError}>{errors[key]}</p>}
                         </div>
                       ))}
                     </div>
 
-                    <div className={styles.pinCard}>
-                      <div className={styles.pinHead}>
-                        <MapPin size={20} className={styles.pinIcon} aria-hidden="true" />
-                        <div className={styles.optionText}>
-                          <span className={styles.optionTitle}>Pin your location</span>
-                          <span className={styles.optionDesc}>
-                            Set the exact location on the map for better accuracy.
-                          </span>
-                        </div>
-                      </div>
-                      <div className={styles.pinActions}>
-                        <button
-                          type="button"
-                          className={`${styles.btn} ${styles.btnOutline}`}
-                          onClick={useCurrentLocation}
-                          disabled={locating}
-                        >
-                          <Crosshair size={18} aria-hidden="true" />
-                          {locating ? 'Locating…' : 'Use my current location'}
-                        </button>
-                        {hasLocation && (
-                          <span className={styles.greenPill}>
-                            <Check size={16} strokeWidth={2.6} aria-hidden="true" />
-                            Location saved
-                          </span>
-                        )}
-                      </div>
-                      {locationError && <AlertBanner tone="error">{locationError}</AlertBanner>}
-                    </div>
+                    <AlertBanner tone="warning">
+                      <strong>Please check your address before continuing.</strong> This free map
+                      may only show the nearby area or city for the spot you pinned, not your exact
+                      shop address. Edit the address above so it is complete (shop or building,
+                      street, area), and move the pin if it isn&apos;t on your exact location.
+                    </AlertBanner>
                   </>
                 )}
               </div>

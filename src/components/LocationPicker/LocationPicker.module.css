@@ -201,3 +201,70 @@
     height: 280px;
   }
 }
+
+/* Google map: the pin stays fixed at the centre while the map moves underneath it. */
+.mapWrap {
+  position: relative;
+}
+
+.googlePin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 30px;
+  height: 40px;
+  margin: -40px 0 0 -15px;
+  pointer-events: none;
+}
+
+.googlePin span {
+  position: absolute;
+  top: 0;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  margin-top: 6px;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: #dc2626;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  transform: rotate(-45deg);
+  transform-origin: 50% 50%;
+}
+
+.googlePin span::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.zoomHint {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 2;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #fff;
+  font-size: 13px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.mapNotice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--color-surface-muted, #f3f4f6);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}

@@ -64,10 +64,12 @@ interface ReverseGeocodeResult {
 export async function reverseGeocode(
   lat: number,
   lng: number,
+  /** Provider "pin your business" map: ask for street-level Google data (the backend decides). */
+  precise = false,
 ): Promise<{ address?: string; city?: string; state?: string; postalCode?: string }> {
   try {
     const res = await networkCall.get<{ data: ReverseGeocodeResult }>(endpoints.reverseGeocode, {
-      params: { lat, lng },
+      params: { lat, lng, ...(precise ? { precise: 1 } : {}) },
     });
     const { address, city, state, postalCode } = res.data.data;
     return {
@@ -90,20 +92,59 @@ export interface PlaceResult {
   city: string | null;
   state: string | null;
   postalCode: string | null;
+  /** True when Google supplied the address parts for this exact place, so no re-lookup is needed. */
+  verified?: boolean;
+}
+
+/**
+ * A search row. Google rows carry a `placeId` only (coordinates cost an extra lookup, done when
+ * one is picked); free-search rows carry the coordinates straight away.
+ */
+export interface PlaceSuggestion {
+  label: string;
+  detail?: string | null;
+  placeId?: string;
+  latitude?: number;
+  longitude?: number;
+  address?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
 }
 
 /** Searches India for a place by name, area or landmark (via our backend). Never throws. */
 export async function searchPlaces(
   query: string,
   near?: { lat: number; lng: number },
-): Promise<PlaceResult[]> {
+  /** One id per search-then-pick, so Google bills the typing and the pick as a single session. */
+  session?: string,
+): Promise<PlaceSuggestion[]> {
   try {
-    const res = await networkCall.get<{ data: PlaceResult[] }>(endpoints.searchPlaces, {
+    const res = await networkCall.get<{ data: PlaceSuggestion[] }>(endpoints.searchPlaces, {
       // `near` ranks places close to the provider first.
-      params: { q: query, ...(near ? { lat: near.lat, lng: near.lng } : {}) },
+      params: {
+        q: query,
+        ...(near ? { lat: near.lat, lng: near.lng } : {}),
+        ...(session ? { session } : {}),
+      },
     });
     return res.data.data ?? [];
   } catch {
     return [];
+  }
+}
+
+/** Coordinates and address for a Google suggestion. Resolves null when it can't be loaded. */
+export async function getPlaceDetails(
+  placeId: string,
+  session?: string,
+): Promise<PlaceResult | null> {
+  try {
+    const res = await networkCall.get<{ data: PlaceResult }>(endpoints.placeDetails, {
+      params: { placeId, ...(session ? { session } : {}) },
+    });
+    return res.data.data ? { ...res.data.data, verified: true } : null;
+  } catch {
+    return null;
   }
 }

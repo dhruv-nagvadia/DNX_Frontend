@@ -130,9 +130,11 @@ If you only need a different time for a booking, you can reschedule it instead o
   },
   {
     heading: 'Service bookings',
-    body: `• Cancel before the appointment start time: full refund of everything you paid online (the full amount, or your deposit if you paid a deposit).
+    body: `• Cancel at least 3 hours before the appointment start time: full refund of everything you paid online (the full amount, or your deposit if you paid a deposit).
 
-• Cancel after the appointment start time: no refund.
+• Cancel less than 3 hours before the start time (or after it): the refund isn't automatic. Your cancellation sends a refund request to the business. If the business approves it, you get a full refund; if the business declines it, the payment is not refunded.
+
+• Booked a slot that starts in less than 3 hours? The same rule applies from the start, so cancelling it also needs the business's approval for a refund.
 
 • If you don't show up and the business marks the booking as a no-show: the amount you paid is not refunded.
 

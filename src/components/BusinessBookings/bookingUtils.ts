@@ -48,8 +48,13 @@ export const STATUS: Record<BookingStatus, { label: string; tone: PillTone }> = 
   NO_SHOW: { label: 'No-show', tone: 'red' },
 };
 
+/** A cancelled booking whose refund the customer asked for and the business hasn't answered yet. */
+export const refundPending = (b: ProviderBooking) => b.refundRequestStatus === 'REQUESTED';
+
 export function payBadge(b: ProviderBooking): { label: string; tone: PillTone } {
   const due = outstandingOf(b);
+  if (b.refundRequestStatus === 'REQUESTED') return { label: 'Refund requested', tone: 'yellow' };
+  if (b.refundRequestStatus === 'DECLINED') return { label: 'Refund declined', tone: 'red' };
   if (b.paymentStatus === 'REFUNDED') return { label: 'Refunded', tone: 'lavender' };
   if (b.paymentStatus === 'PAID' || (b.amountMinor > 0 && due === 0)) return { label: 'Paid', tone: 'green' };
   if (needsCollect(b)) {

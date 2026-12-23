@@ -17,6 +17,7 @@ import { Pill } from '@/components/Pill';
 import { Skeleton } from '@/components/Skeleton';
 import {
   useCollectBookingPaymentMutation,
+  useDecideBookingRefundMutation,
   useGetAllMyBookingsQuery,
   useGetBusinessBookingsQuery,
   useUpdateBookingStatusMutation,
@@ -115,7 +116,8 @@ export function BusinessBookings({ providerId, focusBookingId }: BusinessBooking
     showBusiness ? (b as DashboardBooking).provider?.businessName : undefined;
   const [updateStatus, { isLoading: updating }] = useUpdateBookingStatusMutation();
   const [collectPayment, { isLoading: collecting }] = useCollectBookingPaymentMutation();
-  const busy = updating || collecting;
+  const [decideRefund, { isLoading: deciding }] = useDecideBookingRefundMutation();
+  const busy = updating || collecting || deciding;
 
   const bookings = useMemo(
     // Most recently booked first (falls back to appointment time when createdAt is missing).
@@ -142,6 +144,12 @@ export function BusinessBookings({ providerId, focusBookingId }: BusinessBooking
   const [reason, setReason] = useState('');
   // Collect-cash confirmation modal.
   const [settling, setSettling] = useState<ProviderBooking | null>(null);
+  // Answering a customer's refund request: which booking and which way, plus an optional decline note.
+  const [answering, setAnswering] = useState<{
+    booking: ProviderBooking;
+    decision: 'APPROVE' | 'DECLINE';
+  } | null>(null);
+  const [declineNote, setDeclineNote] = useState('');
 
   // Deep link: once the bookings load, show every date and status, jump to the page the
   // requested booking is on and select it — so the provider lands on it ready to act.
@@ -258,6 +266,26 @@ export function BusinessBookings({ providerId, focusBookingId }: BusinessBooking
     } catch (err) {
       setCancelling(null);
       setActionError(apiErrorMessage(err, 'Could not cancel this booking. Please try again.'));
+    }
+  };
+  const openRefund = (b: ProviderBooking, decision: 'APPROVE' | 'DECLINE') => {
+    setDeclineNote('');
+    setAnswering({ booking: b, decision });
+  };
+  const confirmRefund = async () => {
+    if (!answering) return;
+    setActionError(null);
+    try {
+      await decideRefund({
+        id: businessIdOf(answering.booking),
+        bookingId: answering.booking.id,
+        decision: answering.decision,
+        reason: answering.decision === 'DECLINE' ? declineNote.trim() || undefined : undefined,
+      }).unwrap();
+      setAnswering(null);
+    } catch (err) {
+      setAnswering(null);
+      setActionError(apiErrorMessage(err, 'Could not answer the refund request. Please try again.'));
     }
   };
   const confirmCollect = async () => {
@@ -555,6 +583,7 @@ export function BusinessBookings({ providerId, focusBookingId }: BusinessBooking
             onStatus={setStatus}
             onCollect={setSettling}
             onCancel={openCancel}
+            onRefund={openRefund}
           />
         )}
       </div>
@@ -593,6 +622,55 @@ export function BusinessBookings({ providerId, focusBookingId }: BusinessBooking
             maxLength={500}
           />
         </div>
+      </FormDialog>
+
+      <FormDialog
+        open={!!answering}
+        size="sm"
+        tone={answering?.decision === 'DECLINE' ? 'danger' : undefined}
+        title={
+          answering?.decision === 'APPROVE'
+            ? `Refund ${money(answering.booking.amountPaidMinor ?? 0, answering.booking.currency)} to the customer?`
+            : 'Decline this refund request?'
+        }
+        subtitle={
+          answering
+            ? `${shortId(answering.booking)} · ${answering.booking.user.fullName} · ${answering.booking.service.name}`
+            : undefined
+        }
+        onClose={() => setAnswering(null)}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void confirmRefund();
+        }}
+        cancelLabel="Not now"
+        submitLabel={answering?.decision === 'APPROVE' ? 'Approve refund' : 'Decline refund'}
+        submitting={deciding}
+        submittingLabel="Saving…"
+      >
+        {answering?.decision === 'APPROVE' ? (
+          <p className={styles.modalText}>
+            The full amount goes back to the customer’s original payment method and you won’t earn
+            anything from this booking. This can’t be undone.
+          </p>
+        ) : (
+          <div className={styles.modalField}>
+            <p className={styles.modalText}>
+              You keep the payment and the customer isn’t refunded. They’ll be told you declined.
+            </p>
+            <label className={styles.modalLabel} htmlFor="refundDeclineNote">
+              Note for the customer <span className={styles.optional}>(optional)</span>
+            </label>
+            <textarea
+              id="refundDeclineNote"
+              className={styles.textarea}
+              placeholder="e.g. We held the slot and turned other customers away."
+              value={declineNote}
+              onChange={(e) => setDeclineNote(e.target.value)}
+              maxLength={500}
+            />
+          </div>
+        )}
       </FormDialog>
 
       <FormDialog

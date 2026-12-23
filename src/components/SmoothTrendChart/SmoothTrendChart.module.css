@@ -7,7 +7,8 @@
 .chartSvg {
   display: block;
   max-width: 100%;
-  overflow: visible;
+  /* Anything outside the chart box (e.g. a stray point) must never paint over the content below. */
+  overflow: hidden;
 }
 .gridLine {
   stroke: var(--m-divider);

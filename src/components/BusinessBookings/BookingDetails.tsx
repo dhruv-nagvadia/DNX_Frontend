@@ -1,7 +1,19 @@
-import { CalendarDays, CalendarX2, Check, CircleAlert, IndianRupee, Phone, Play, Wallet, X } from 'lucide-react';
+import {
+  CalendarDays,
+  CalendarX2,
+  Check,
+  CircleAlert,
+  IndianRupee,
+  Phone,
+  Play,
+  Undo2,
+  Wallet,
+  X,
+} from 'lucide-react';
 
 import { Pill } from '@/components/Pill';
 import { BookingStatus, ProviderBooking } from '@/redux/api/provider/types';
+import { FREE_CANCEL_HOURS } from '@/utils/refundPolicy';
 
 import { ServiceIconBox } from './ServiceIconBox';
 import {
@@ -36,10 +48,21 @@ interface Props {
   onStatus: (b: ProviderBooking, to: BookingStatus) => void;
   onCollect: (b: ProviderBooking) => void;
   onCancel: (b: ProviderBooking) => void;
+  /** Answer a customer's refund request: approve (full refund) or decline. */
+  onRefund: (b: ProviderBooking, decision: 'APPROVE' | 'DECLINE') => void;
 }
 
 /** Right-hand "Booking Details" panel for the selected booking. */
-export function BookingDetails({ booking: b, businessName, busy, error, onStatus, onCollect, onCancel }: Props) {
+export function BookingDetails({
+  booking: b,
+  businessName,
+  busy,
+  error,
+  onStatus,
+  onCollect,
+  onCancel,
+  onRefund,
+}: Props) {
   const st = STATUS[b.status];
   const cancelled = isCancelled(b);
   const current = STEPS.findIndex((s) => s.status === b.status);
@@ -106,6 +129,49 @@ export function BookingDetails({ booking: b, businessName, busy, error, onStatus
             );
           })}
         </ol>
+      )}
+
+      {b.refundRequestStatus === 'REQUESTED' && (
+        <div className={styles.refundBox} role="group" aria-label="Refund request">
+          <div className={styles.refundHead}>
+            <Undo2 size={18} aria-hidden="true" />
+            <strong>Refund requested — {money(b.amountPaidMinor ?? 0, b.currency)}</strong>
+          </div>
+          <p className={styles.refundText}>
+            The customer cancelled less than {FREE_CANCEL_HOURS} hours before the start time and is
+            asking for their money back. If you approve, they are refunded in full. If you decline,
+            you keep the payment.
+          </p>
+          <div className={styles.actionRow}>
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              disabled={busy}
+              onClick={() => onRefund(b, 'APPROVE')}
+            >
+              <Check size={16} aria-hidden="true" />
+              Approve refund
+            </button>
+            <button
+              type="button"
+              className={`${styles.outlineBtn} ${styles.cancelBtn}`}
+              disabled={busy}
+              onClick={() => onRefund(b, 'DECLINE')}
+            >
+              <X size={16} aria-hidden="true" />
+              Decline
+            </button>
+          </div>
+        </div>
+      )}
+      {b.refundRequestStatus === 'APPROVED' && (
+        <p className={styles.refundResult}>You approved the refund request, so the customer was refunded in full.</p>
+      )}
+      {b.refundRequestStatus === 'DECLINED' && (
+        <p className={styles.refundResult}>
+          You declined the refund request, so you keep this payment.
+          {b.refundDeclineReason ? ` Your note: ${b.refundDeclineReason}` : ''}
+        </p>
       )}
 
       <div className={styles.panelCard}>

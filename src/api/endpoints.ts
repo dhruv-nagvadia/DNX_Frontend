@@ -60,6 +60,7 @@ export const endpoints = {
   // Reverse geocoding proxy (avoids Nominatim's missing CORS headers)
   reverseGeocode: '/geo/reverse',
   searchPlaces: '/geo/search',
+  placeDetails: '/geo/place',
 
   // In-app notifications (shared/token-based; any role)
   notifications: '/notifications',
@@ -93,6 +94,8 @@ export const endpoints = {
     `/provider/businesses/${id}/bookings/${bookingId}`,
   myProviderBookingCollect: (id: string, bookingId: string) =>
     `/provider/businesses/${id}/bookings/${bookingId}/collect`,
+  myProviderBookingRefund: (id: string, bookingId: string) =>
+    `/provider/businesses/${id}/bookings/${bookingId}/refund`,
   myProviderReviews: (id: string) => `/provider/businesses/${id}/reviews`,
   myProviderReviewReply: (id: string, reviewId: string) =>
     `/provider/businesses/${id}/reviews/${reviewId}/reply`,
@@ -104,7 +107,8 @@ export const endpoints = {
   providerProducts: (providerId: string) => `/provider/businesses/${providerId}/products`,
   providerProduct: (providerId: string, productId: string) =>
     `/provider/businesses/${providerId}/products/${productId}`,
-  providerStockAdjustments: (providerId: string) => `/provider/businesses/${providerId}/stock-adjustments`,
+  providerStockAdjustments: (providerId: string) =>
+    `/provider/businesses/${providerId}/stock-adjustments`,
   providerProductStock: (providerId: string, productId: string) =>
     `/provider/businesses/${providerId}/products/${productId}/stock`,
   providerProductAvailability: (providerId: string, productId: string) =>

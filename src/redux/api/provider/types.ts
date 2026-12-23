@@ -179,6 +179,8 @@ export interface Provider {
 export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
 export type PaymentStatus = 'PENDING' | 'PARTIAL' | 'PAID' | 'FAILED' | 'REFUNDED';
 export type PaymentMethod = 'ONLINE' | 'CASH' | 'PARTIAL';
+/** A customer's request for the money back after cancelling too close to the start time. */
+export type RefundRequestStatus = 'REQUESTED' | 'APPROVED' | 'DECLINED';
 
 export interface ProviderBooking {
   id: string;
@@ -191,6 +193,12 @@ export interface ProviderBooking {
   paymentMethod?: PaymentMethod;
   paymentStatus?: PaymentStatus;
   cancelReason?: string | null;
+  /** Set when the customer cancelled too late for an automatic refund and asked for one. */
+  refundRequestStatus?: RefundRequestStatus | null;
+  refundRequestedAt?: string | null;
+  refundDecidedAt?: string | null;
+  /** The note given when the request was declined. */
+  refundDeclineReason?: string | null;
   /** When the provider started the service (status IN_PROGRESS). */
   startedAt?: string | null;
   createdAt?: string;

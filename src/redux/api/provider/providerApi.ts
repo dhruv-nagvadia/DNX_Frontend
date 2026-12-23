@@ -119,13 +119,13 @@ export const providerApi = createApi({
       }),
       transformResponse: (res: ApiEnvelope<ProviderOrder>) => res.data,
       // Cancelling restores stock, so refresh the business too.
-      invalidatesTags: (_r, _e, { providerId }) => ['MyOrders', { type: 'MyBusiness', id: providerId }],
+      invalidatesTags: (_r, _e, { providerId }) => ['MyOrders', 'MyEarnings', { type: 'MyBusiness', id: providerId }],
     }),
 
     collectOrderPayment: builder.mutation<ProviderOrder, { orderId: string; providerId: string }>({
       query: ({ orderId }) => ({ endpoint: endpoints.myOrderCollect(orderId), method: 'post' }),
       transformResponse: (res: ApiEnvelope<ProviderOrder>) => res.data,
-      invalidatesTags: ['MyOrders'],
+      invalidatesTags: ['MyOrders', 'MyEarnings'],
     }),
 
     // Provider changes a booking's status (confirm / complete / cancel + reason).
@@ -139,7 +139,7 @@ export const providerApi = createApi({
         data: { status, reason },
       }),
       transformResponse: (res: ApiEnvelope<ProviderBooking>) => res.data,
-      invalidatesTags: (_r, _e, { id }) => [{ type: 'MyBusinessBookings', id }, 'AllBookings'],
+      invalidatesTags: (_r, _e, { id }) => [{ type: 'MyBusinessBookings', id }, 'AllBookings', 'MyEarnings'],
     }),
 
     // Provider marks the outstanding cash balance as collected (cash / partial-remaining).
@@ -154,7 +154,21 @@ export const providerApi = createApi({
       transformResponse: (
         res: ApiEnvelope<{ bookingId: string; paymentStatus: PaymentStatus; amountPaidMinor: number }>,
       ) => res.data,
-      invalidatesTags: (_r, _e, { id }) => [{ type: 'MyBusinessBookings', id }, 'AllBookings'],
+      invalidatesTags: (_r, _e, { id }) => [{ type: 'MyBusinessBookings', id }, 'AllBookings', 'MyEarnings'],
+    }),
+
+    // Provider answers a customer's late-cancellation refund request: approve (full refund) or decline.
+    decideBookingRefund: builder.mutation<
+      ProviderBooking,
+      { id: string; bookingId: string; decision: 'APPROVE' | 'DECLINE'; reason?: string }
+    >({
+      query: ({ id, bookingId, decision, reason }) => ({
+        endpoint: endpoints.myProviderBookingRefund(id, bookingId),
+        method: 'post',
+        data: { decision, reason },
+      }),
+      transformResponse: (res: ApiEnvelope<ProviderBooking>) => res.data,
+      invalidatesTags: (_r, _e, { id }) => [{ type: 'MyBusinessBookings', id }, 'AllBookings', 'MyEarnings'],
     }),
 
     // Reviews for one owned business.
@@ -485,6 +499,7 @@ export const {
   useCollectOrderPaymentMutation,
   useUpdateBookingStatusMutation,
   useCollectBookingPaymentMutation,
+  useDecideBookingRefundMutation,
   useGetBusinessReviewsQuery,
   useReplyToReviewMutation,
   useUpdateBusinessMutation,

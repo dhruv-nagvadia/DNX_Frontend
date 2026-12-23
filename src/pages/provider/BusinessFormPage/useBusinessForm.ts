@@ -245,10 +245,12 @@ export function useBusinessForm() {
     setPinLookupFailed(false);
 
     const request = ++placeRequest.current;
-    // Always read the address off the pinned spot — that gives the real town, state and PIN —
-    // and use whatever the search result carried only where the lookup comes back empty.
+    // Read the address off the pinned spot — that gives the real town, state and PIN — and use
+    // whatever the search result carried only where the lookup comes back empty.
     setResolvingPlace(true);
-    const found = await reverseGeocode(lat, lng);
+    // A Google place already came with its exact address, so skip the second lookup for it.
+    const alreadyExact = !!place?.verified && !!place.city && !!place.postalCode;
+    const found = alreadyExact ? {} : await reverseGeocode(lat, lng, true);
     // A newer pick arrived while this lookup ran — let that one win.
     if (request !== placeRequest.current) return;
     setResolvingPlace(false);

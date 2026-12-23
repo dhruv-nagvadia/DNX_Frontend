@@ -49,15 +49,18 @@ function rowActivation(onOpen: () => void) {
   };
 }
 
+/** "₹1,250" for whole rupees, "₹100.67" when there are paise — never rounded to a whole rupee. */
 function money(minor: number, currency: string): string {
+  const digits = minor % 100 === 0 ? 0 : 2;
   try {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency,
-      maximumFractionDigits: 0,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
     }).format(minor / 100);
   } catch {
-    return `${Math.round(minor / 100)}`;
+    return (minor / 100).toFixed(digits);
   }
 }
 
@@ -180,7 +183,7 @@ export default function DashboardPage() {
     openOrders,
     // openOrdersCount, // SERVICES-ONLY: unused while the Open Orders tile is hidden — uncomment to restore
     needsActionCount,
-    collectedThisMonth,
+    earnedThisMonth,
     monthOverMonthPct,
     currency,
     lowStock,
@@ -303,8 +306,10 @@ export default function DashboardPage() {
                 <Coins size={24} strokeWidth={1.8} />
               </div>
               <div className={styles.revenueBody}>
-                <span className={styles.revenueLabel}>Money Collected This Month</span>
-                <span className={styles.revenueValue}>{money(collectedThisMonth, currency)}</span>
+                <span className={styles.revenueLabel}>You Earn This Month</span>
+                <span className={styles.revenueValue}>
+                  {earnedThisMonth === null ? '—' : money(earnedThisMonth, currency)}
+                </span>
                 {monthOverMonthPct !== 0 && (
                   <span className={styles.revenueTrendRow}>
                     <span
@@ -632,7 +637,7 @@ function AttentionRow({
   currency: string;
   onOpen: () => void;
 }) {
-  const { booking, confirm, collect, due } = item;
+  const { booking, confirm, collect, refund, due } = item;
   return (
     <tr className={styles.tr} {...rowActivation(onOpen)}>
       <td className={styles.iconCell}>
@@ -652,6 +657,12 @@ function AttentionRow({
       </td>
       <td className={styles.actionCell}>
         <div className={styles.actionStack}>
+          {refund && (
+            <span className={styles.collectBlock}>
+              <Pill tone="yellow">Refund Request</Pill>
+              <span className={styles.collectAmount}>{money(booking.amountPaidMinor ?? 0, currency)}</span>
+            </span>
+          )}
           {confirm && <Pill tone="orange">Confirm Request</Pill>}
           {collect && (
             <span className={styles.collectBlock}>

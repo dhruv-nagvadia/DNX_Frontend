@@ -926,3 +926,32 @@
   font-size: var(--font-size-xs);
   padding: 2px 8px;
 }
+
+/* A customer's late-cancellation refund request, waiting for the business's answer. */
+.refundBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--m-banner-warning-border);
+  border-radius: var(--m-radius-box);
+  background: var(--m-banner-warning-bg);
+  color: var(--m-banner-warning-fg);
+}
+.refundHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-size-md, 15px);
+}
+.refundText {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+.refundResult {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}

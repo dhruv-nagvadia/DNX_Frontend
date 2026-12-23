@@ -4,11 +4,14 @@ import { useNavigate } from 'react-router-dom';
 import {
   useGetAllMyBookingsQuery,
   useGetMyBusinessesQuery,
+  useGetMyEarningsQuery,
   useGetMyOrdersQuery,
 } from '@/redux/api/provider/providerApi';
 import { useAppSelector } from '@/redux/hooks';
 import { DashboardBooking, Product, ProviderOrder } from '@/redux/api/provider/types';
 import { StockLevel, stockLevel } from '@/utils/units';
+
+import { previousRange, rangeForPreset } from '../EarningsPage/earningsRange';
 
 /** A product running low or out, tagged with the business it belongs to. */
 export interface LowStockItem {
@@ -49,6 +52,7 @@ export interface AttentionItem {
   booking: DashboardBooking;
   confirm: boolean; // still PENDING → needs confirming
   collect: boolean; // cash/partial balance to collect
+  refund: boolean; // a customer's late-cancellation refund request to answer
   due: number; // outstanding amount (minor units)
 }
 
@@ -62,6 +66,27 @@ export function useDashboard() {
   const { data: bookings = [], isLoading: bookingsLoading } = useGetAllMyBookingsQuery();
   const { data: orders = [], isLoading: ordersLoading } = useGetMyOrdersQuery();
 
+  // "You earn this month" comes from the same Earnings ledger as the Earnings page, so the two always
+  // agree: only finished sales, counted on the day they finished, after Saral's commission and the
+  // online payment fee, in exact paise. Last month's same stretch drives the trend arrow.
+  const monthRange = useMemo(() => rangeForPreset('month'), []);
+  const lastMonthRange = useMemo(() => previousRange('month')?.range ?? {}, []);
+  const { data: earnedNow } = useGetMyEarningsQuery(monthRange, { refetchOnMountOrArgChange: true });
+  const { data: earnedBefore } = useGetMyEarningsQuery(lastMonthRange, {
+    refetchOnMountOrArgChange: true,
+  });
+  const earnedThisMonth = earnedNow ? earnedNow.summary.netMinor : null;
+  const earnedLastMonth = earnedBefore ? earnedBefore.summary.netMinor : null;
+  // % change vs. last month — 0 hides it; null reads "New" (an increase from nothing).
+  const monthOverMonthPct =
+    earnedThisMonth === null || earnedLastMonth === null
+      ? 0
+      : earnedLastMonth > 0
+        ? Math.round(((earnedThisMonth - earnedLastMonth) / earnedLastMonth) * 100)
+        : earnedThisMonth > 0
+          ? null
+          : 0;
+
   const derived = useMemo(() => {
     const now = Date.now();
 
@@ -69,13 +94,6 @@ export function useDashboard() {
     todayStart.setHours(0, 0, 0, 0);
     const todayEnd = new Date(todayStart);
     todayEnd.setDate(todayEnd.getDate() + 1);
-
-    const monthStart = new Date();
-    monthStart.setDate(1);
-    monthStart.setHours(0, 0, 0, 0);
-
-    const lastMonthStart = new Date(monthStart);
-    lastMonthStart.setMonth(lastMonthStart.getMonth() - 1);
 
     const active = bookings.filter((b) => b.status !== 'CANCELLED');
 
@@ -88,11 +106,12 @@ export function useDashboard() {
 
     const upcomingCount = active.filter((b) => new Date(b.endTime).getTime() >= now).length;
 
-    const attention: AttentionItem[] = active
+    const toAttend: AttentionItem[] = active
       .map((b) => ({
         booking: b,
         confirm: b.status === 'PENDING',
         collect: needsCollection(b),
+        refund: false,
         due: outstanding(b),
       }))
       .filter((i) => i.confirm || i.collect)
@@ -100,6 +119,16 @@ export function useDashboard() {
         (a, b) =>
           new Date(a.booking.startTime).getTime() - new Date(b.booking.startTime).getTime(),
       );
+    // A cancelled booking whose refund the customer is waiting on — answer it first.
+    const refundRequests: AttentionItem[] = bookings
+      .filter((b) => b.refundRequestStatus === 'REQUESTED')
+      .map((b) => ({ booking: b, confirm: false, collect: false, refund: true, due: 0 }))
+      .sort(
+        (a, b) =>
+          new Date(a.booking.refundRequestedAt ?? 0).getTime() -
+          new Date(b.booking.refundRequestedAt ?? 0).getTime(),
+      );
+    const attention: AttentionItem[] = [...refundRequests, ...toAttend];
 
     // ── Store orders ─────────────────────────────────────────────────────────
     // Orders still to fulfil, oldest first (longest-waiting customer on top).
@@ -112,39 +141,6 @@ export function useDashboard() {
       (o) => o.status === 'PENDING' || orderNeedsCollection(o),
     ).length;
 
-    // Amount actually paid on bookings + orders in the current month.
-    const bookingRevenue = bookings
-      .filter((b) => new Date(b.startTime).getTime() >= monthStart.getTime())
-      .reduce((sum, b) => sum + (b.amountPaidMinor ?? 0), 0);
-    const orderRevenue = orders
-      .filter((o) => new Date(o.createdAt).getTime() >= monthStart.getTime())
-      .reduce((sum, o) => sum + (o.amountPaidMinor ?? 0), 0);
-    const collectedThisMonth = bookingRevenue + orderRevenue;
-
-    // Same, for the previous calendar month — used only for the trend arrow.
-    const lastMonthBookingRevenue = bookings
-      .filter((b) => {
-        const t = new Date(b.startTime).getTime();
-        return t >= lastMonthStart.getTime() && t < monthStart.getTime();
-      })
-      .reduce((sum, b) => sum + (b.amountPaidMinor ?? 0), 0);
-    const lastMonthOrderRevenue = orders
-      .filter((o) => {
-        const t = new Date(o.createdAt).getTime();
-        return t >= lastMonthStart.getTime() && t < monthStart.getTime();
-      })
-      .reduce((sum, o) => sum + (o.amountPaidMinor ?? 0), 0);
-    const collectedLastMonth = lastMonthBookingRevenue + lastMonthOrderRevenue;
-
-    // % change vs. last month — null when there's nothing to compare against
-    // (no revenue either month, or none last month so a ratio is meaningless).
-    const monthOverMonthPct =
-      collectedLastMonth > 0
-        ? Math.round(((collectedThisMonth - collectedLastMonth) / collectedLastMonth) * 100)
-        : collectedThisMonth > 0
-          ? null // "new" — can't express as a %, but it is an increase
-          : 0;
-
     return {
       todays,
       upcomingCount,
@@ -152,8 +148,6 @@ export function useDashboard() {
       openOrders,
       openOrdersCount: openOrders.length,
       needsActionCount: attention.length + orderAttentionCount,
-      collectedThisMonth,
-      monthOverMonthPct,
       currency: bookings[0]?.currency ?? orders[0]?.currency ?? 'INR',
     };
   }, [bookings, orders]);
@@ -197,6 +191,8 @@ export function useDashboard() {
     hasService,
     hasStore,
     lowStock,
+    earnedThisMonth,
+    monthOverMonthPct,
     ...derived,
     goToBusiness: (id: string) => navigate(`/businesses/${id}`),
     goToBooking: (businessId: string, bookingId: string) =>

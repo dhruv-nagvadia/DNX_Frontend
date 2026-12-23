@@ -751,13 +751,6 @@ export default function BusinessFormPage() {
                         </div>
                       ))}
                     </div>
-
-                    <AlertBanner tone="warning">
-                      <strong>Please check your address before continuing.</strong> This free map
-                      may only show the nearby area or city for the spot you pinned, not your exact
-                      shop address. Edit the address above so it is complete (shop or building,
-                      street, area), and move the pin if it isn&apos;t on your exact location.
-                    </AlertBanner>
                   </>
                 )}
               </div>

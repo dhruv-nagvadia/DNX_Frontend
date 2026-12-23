@@ -72,15 +72,25 @@ function smoothPath(pts: [number, number][]): string {
   return d;
 }
 
-/** A round axis maximum and step (in rupees) for ~5 gridlines. */
-function niceScale(maxRupees: number): { max: number; step: number } {
-  if (maxRupees <= 0) return { max: 1000, step: 250 };
-  const raw = maxRupees / 5;
+/**
+ * Round axis bounds and step (in rupees) for ~5 gridlines. The range always includes zero, and
+ * reaches below it when a value is negative (e.g. a day whose gateway fees beat the commission).
+ */
+function niceScale(
+  minRupees: number,
+  maxRupees: number,
+): { min: number; max: number; step: number } {
+  if (maxRupees <= 0 && minRupees >= 0) return { min: 0, max: 1000, step: 250 };
+  const raw = (maxRupees - minRupees) / 5;
   const mag = 10 ** Math.floor(Math.log10(raw));
   const norm = raw / mag;
   const nice = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
   const step = nice * mag;
-  return { max: Math.ceil(maxRupees / step) * step, step };
+  return {
+    min: Math.floor(minRupees / step) * step,
+    max: Math.ceil(maxRupees / step) * step,
+    step,
+  };
 }
 
 const PAD = { left: 64, right: 18, top: 16, bottom: 30 };
@@ -118,13 +128,17 @@ export function SmoothTrendChart({
   const n = points.length;
   const isEmpty = points.every((p) => p.value === 0 && sec(p) === 0);
   const maxRupees = Math.max(0, ...points.map((p) => Math.max(p.value, sec(p)) / 100));
-  const { max, step } = niceScale(maxRupees);
+  const minRupees = Math.min(0, ...points.map((p) => Math.min(p.value, sec(p)) / 100));
+  const { min, max, step } = niceScale(minRupees, maxRupees);
+  const span = max - min;
 
   const plotW = width - PAD.left - PAD.right;
   const plotH = height - PAD.top - PAD.bottom;
   const xAt = (i: number) => (n <= 1 ? PAD.left + plotW / 2 : PAD.left + (plotW * i) / (n - 1));
-  const yAt = (minor: number) => PAD.top + plotH - (minor / 100 / max) * plotH;
+  const yAt = (minor: number) => PAD.top + plotH - ((minor / 100 - min) / span) * plotH;
+  // The bottom of the plot, and the zero line the area fills down (or up) to.
   const baseY = PAD.top + plotH;
+  const zeroY = yAt(0);
 
   const toPts = (get: (p: SmoothTrendChartPoint) => number): [number, number][] =>
     n === 1
@@ -137,12 +151,13 @@ export function SmoothTrendChart({
   const mainPts = toPts((p) => p.value);
   const mainLine = smoothPath(mainPts);
   const area = mainPts.length
-    ? `${mainLine} L${mainPts[mainPts.length - 1][0]},${baseY} L${mainPts[0][0]},${baseY} Z`
+    ? `${mainLine} L${mainPts[mainPts.length - 1][0]},${zeroY} L${mainPts[0][0]},${zeroY} Z`
     : '';
   const secLine = withSecondary ? smoothPath(toPts(sec)) : '';
 
   const ticks: number[] = [];
-  for (let v = 0; v <= max + 1e-9; v += step) ticks.push(v);
+  const tickCount = Math.round(span / step);
+  for (let i = 0; i <= tickCount; i++) ticks.push(min + i * step);
 
   // ~7 evenly spaced x labels, always including the first and last point.
   const labelEvery = Math.max(1, Math.ceil((n - 1) / Math.max(1, Math.floor(plotW / 90))));
@@ -195,7 +210,7 @@ export function SmoothTrendChart({
           </defs>
 
           {ticks.map((v) => {
-            const y = PAD.top + plotH - (v / max) * plotH;
+            const y = PAD.top + plotH - ((v - min) / span) * plotH;
             return (
               <g key={v}>
                 <line

@@ -41,7 +41,8 @@ function money(major: number, currency: string): string {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency,
-      maximumFractionDigits: 0,
+      minimumFractionDigits: Math.round(major * 100) % 100 === 0 ? 0 : 2,
+      maximumFractionDigits: Math.round(major * 100) % 100 === 0 ? 0 : 2,
     }).format(major);
   } catch {
     return `${Math.round(major)}`;

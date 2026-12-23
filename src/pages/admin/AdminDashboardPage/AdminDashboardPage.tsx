@@ -27,7 +27,8 @@ function money(minor: number): string {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
-    maximumFractionDigits: 0,
+    minimumFractionDigits: minor % 100 === 0 ? 0 : 2,
+      maximumFractionDigits: minor % 100 === 0 ? 0 : 2,
   }).format(minor / 100);
 }
 

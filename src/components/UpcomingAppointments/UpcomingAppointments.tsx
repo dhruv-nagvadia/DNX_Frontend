@@ -20,7 +20,8 @@ const timeFmt = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-d
 
 function money(minor: number, currency: string): string {
   try {
-    return new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency, minimumFractionDigits: minor % 100 === 0 ? 0 : 2,
+      maximumFractionDigits: minor % 100 === 0 ? 0 : 2 }).format(
       minor / 100,
     );
   } catch {

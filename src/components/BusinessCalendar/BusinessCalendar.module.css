@@ -55,6 +55,7 @@
   border: 1px solid;
   border-radius: var(--m-radius-box);
   min-width: 0;
+  box-shadow: var(--m-shadow-card);
 }
 .tileIcon {
   flex: 0 0 auto;

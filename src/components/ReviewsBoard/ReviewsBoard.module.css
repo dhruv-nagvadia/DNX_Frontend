@@ -304,6 +304,7 @@
   padding: 14px 18px;
   border: 1px solid transparent;
   border-radius: var(--m-radius-card);
+  box-shadow: var(--m-shadow-card);
 }
 .tileIcon {
   display: inline-flex;

@@ -132,6 +132,7 @@
   border-radius: var(--m-radius-box);
   border: 1px solid;
   min-width: 0;
+  box-shadow: var(--m-shadow-card);
 }
 .tileIcon {
   flex: 0 0 auto;

@@ -47,6 +47,7 @@
   border: 1px solid;
   border-radius: var(--m-radius-box);
   min-width: 0;
+  box-shadow: var(--m-shadow-card);
 }
 .tileIcon {
   flex: 0 0 auto;
@@ -102,12 +103,8 @@
   color: var(--m-tint-peach-icon);
 }
 .tile_teal {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--m-pill-teal-bg) 45%, var(--color-surface)),
-    var(--m-pill-teal-bg)
-  );
-  border-color: color-mix(in srgb, var(--m-pill-teal-fg) 22%, transparent);
+  background: var(--color-surface);
+  border-color: var(--color-border);
 }
 .tile_teal .tileIcon {
   color: var(--m-pill-teal-fg);

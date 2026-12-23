@@ -277,7 +277,8 @@
   min-width: 0;
   padding: 16px 18px;
   border-radius: var(--m-radius-card);
-  border: 1px solid transparent;
+  background: var(--color-surface);
+  border: 1px solid var(--m-card-border, var(--color-border));
   box-shadow: var(--m-shadow-card);
 }
 .tileIcon {
@@ -314,30 +315,14 @@
   font-size: 13px;
   color: var(--color-text-secondary);
 }
-.tileBlue {
-  background: var(--m-tint-blue);
-  border-color: var(--m-tint-blue-border);
-}
 .tileBlue .tileIcon {
   color: var(--m-tint-blue-icon);
-}
-.tilePeach {
-  background: var(--m-tint-peach);
-  border-color: var(--m-tint-peach-border);
 }
 .tilePeach .tileIcon {
   color: var(--m-pill-orange-fg);
 }
-.tileMint {
-  background: var(--m-tint-mint);
-  border-color: var(--m-tint-mint-border);
-}
 .tileMint .tileIcon {
   color: var(--m-tint-mint-icon);
-}
-.tileLavender {
-  background: var(--m-tint-lavender);
-  border-color: var(--m-tint-lavender-border);
 }
 .tileLavender .tileIcon {
   color: var(--m-tint-lavender-icon);
